@@ -621,7 +621,8 @@
           div.innerHTML = `<div class="p-name">${rec.player}</div><div class="p-meta">${rec.status}${amt > 0 ? " • ₱" + amt.toLocaleString() : ""}</div>`;
         } else if (passed) {
           div.classList.add("st-PASSED");
-          div.innerHTML = `<div class="p-name">NOT AVAILABLE</div>;
+          div.innerHTML = `<div class="p-name">NOT AVAILABLE</div>`;
+
         } else {
           openCount++;
           div.classList.add("st-AVAILABLE");
