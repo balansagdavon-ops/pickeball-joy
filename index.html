@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PickleCourt Pro 2026 - Cloud</title>
+<title>PICKEBALL JOY - Cloud Court Management</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
   :root {
@@ -12,11 +12,13 @@
     --border: #334155;
     --text: #f8fafc;
     --muted: #94a3b8;
-    --avail: #16a34a;
-    --pending: #ea580c;
-    --dp: #eab308;
-    --paid: #2563eb;
-    --passed: #334155;
+    --avail-bg: #16a34a;
+    --pend-bg: #f97316;
+    --dp-bg: #eab308;
+    --dp-text: #1e293b;
+    --paid-bg: #2563eb;
+    --closed-bg: #334155;
+    --closed-text: #94a3b8;
   }
   * { box-sizing: border-box; }
   body {
@@ -25,821 +27,1017 @@
   }
   .hidden { display: none !important; }
 
-  /* AUTH & ACTIVATION CARDS */
-  .center-screen {
-    min-height: 92vh; display: flex; align-items: center; justify-content: center; padding: 12px;
+  /* AUTH & LOGIN SCREENS */
+  .center-wrap {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 92vh; padding: 12px;
   }
   .auth-card {
     background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
-    padding: 26px; width: 100%; max-width: 400px; box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+    padding: 26px; width: 100%; max-width: 400px; box-shadow: 0 12px 30px rgba(0,0,0,0.55);
   }
-  .auth-card h1 { margin: 0 0 6px; font-size: 22px; color: #4ade80; text-align: center; }
+  .auth-card h1 { margin: 0 0 4px; font-size: 22px; color: #4ade80; text-align: center; }
   .auth-card p.sub { margin: 0 0 18px; font-size: 13px; color: var(--muted); text-align: center; }
-  .device-box {
+  .lbl { display: block; font-size: 12px; color: #cbd5e1; font-weight: 700; margin-bottom: 6px; }
+  .dev-box {
     background: #0f172a; border: 1px dashed #22c55e; padding: 12px; border-radius: 8px;
     font-family: monospace; font-size: 18px; text-align: center; letter-spacing: 2px;
     color: #4ade80; margin-bottom: 16px; user-select: all;
   }
-  .field-lbl { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 5px; font-weight: 600; }
-  .auth-input {
+  .inp {
     width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #475569;
-    background: #0f172a; color: #fff; font-size: 15px; margin-bottom: 14px;
+    background: #0f172a; color: #fff; font-size: 14px; margin-bottom: 14px;
   }
-  .auth-btn {
-    width: 100%; padding: 12px; border: none; border-radius: 8px; background: #22c55e;
-    color: #052e16; font-weight: 800; font-size: 15px; cursor: pointer;
+  .btn-full {
+    width: 100%; padding: 12px; border: none; border-radius: 8px;
+    background: #22c55e; color: #052e16; font-weight: 800; font-size: 15px; cursor: pointer;
   }
-  .auth-btn:hover { background: #16a34a; color: #fff; }
-  .err-msg {
-    background: #7f1d1d; color: #fecaca; padding: 9px; border-radius: 6px;
-    font-size: 13px; text-align: center; margin-bottom: 12px;
+  .btn-full:hover { background: #16a34a; color: #fff; }
+  .err-box {
+    background: #7f1d1d; color: #fecaca; padding: 10px; border-radius: 6px;
+    font-size: 13px; text-align: center; margin-bottom: 14px;
   }
 
-  /* TOPBAR */
+  /* TOPBAR & CONTROLS */
   .topbar {
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
     gap: 10px; background: var(--panel); padding: 12px 16px; border-radius: 10px;
     border: 1px solid var(--border); margin-bottom: 12px;
   }
-  .brand h1 { margin: 0; font-size: 19px; color: #4ade80; }
-  .brand small { color: var(--muted); font-size: 12px; }
+  .brand h1 { margin: 0; font-size: 19px; color: #4ade80; letter-spacing: 0.5px; }
+  .brand small { color: var(--muted); font-size: 12px; display: block; margin-top: 2px; }
   .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   input[type="date"] {
     padding: 8px 10px; border-radius: 8px; border: 1px solid #475569;
-    background: #0f172a; color: #fff; font-size: 13px; font-weight: 600;
+    background: #0f172a; color: #fff; font-size: 13px; font-weight: 700;
   }
   .btn {
     padding: 8px 12px; border: none; border-radius: 8px; font-weight: 700;
-    font-size: 12px; cursor: pointer; color: #fff;
+    font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
   }
-  .btn-today { background: #334155; }
-  .btn-viber { background: #7c3aed; }
-  .btn-report { background: #0284c7; }
-  .btn-settings { background: #475569; }
-  .btn-logout { background: #dc2626; }
+  .btn-gray { background: #334155; color: #fff; }
+  .btn-viber { background: #7c3aed; color: #fff; }
+  .btn-report { background: #0284c7; color: #fff; }
+  .btn-close-day { background: #dc2626; color: #fff; }
+  .btn-settings { background: #d97706; color: #fff; }
+  .btn-logout { background: #475569; color: #fff; }
 
   /* SUMMARY CARDS */
-  .summary-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  .summary-bar {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
     gap: 8px; margin-bottom: 12px;
   }
   .stat-card {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 14px;
   }
-  .stat-card .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
-  .stat-card .val { font-size: 17px; font-weight: 800; margin-top: 3px; }
-  .c-green { color: #4ade80; }
-  .c-orange { color: #fb923c; }
-  .c-blue { color: #60a5fa; }
-  .c-purple { color: #c084fc; }
+  .stat-card .s-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+  .stat-card .s-val { font-size: 18px; font-weight: 800; margin-top: 3px; color: #fff; }
+  .s-green { color: #4ade80 !important; }
+  .s-orange { color: #fb923c !important; }
+  .s-blue { color: #60a5fa !important; }
+  .s-purple { color: #c084fc !important; }
 
-  /* LEGEND & COURT PILLS */
+  /* LEGEND & FILTER PILLS */
   .legend {
-    display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; font-weight: 600; margin-bottom: 10px;
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    margin-bottom: 10px; font-size: 11px; font-weight: 700;
   }
-  .dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; margin-right: 4px; }
+  .dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; margin-right: 4px; vertical-align: middle; }
   .court-pills {
-    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px;
+    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;
   }
   .pill {
-    padding: 6px 12px; border-radius: 20px; border: 1px solid #475569; background: #1e293b;
-    color: #cbd5e1; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    padding: 6px 11px; border-radius: 20px; border: 1px solid #475569;
+    background: #1e293b; color: #cbd5e1; font-size: 12px; font-weight: 700; cursor: pointer;
   }
   .pill.active { background: #22c55e; color: #052e16; border-color: #22c55e; }
 
-  /* MATRIX */
+  /* MATRIX TABLE */
   #captureArea {
-    background: #0f172a; padding: 12px; border-radius: 10px; border: 1px solid var(--border); overflow-x: auto;
+    background: #0f172a; padding: 12px; border-radius: 10px;
+    border: 1px solid var(--border); overflow-x: auto;
   }
   .cap-head {
-    display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
-    padding-bottom: 6px; border-bottom: 1px solid #334155;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 8px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #334155;
   }
-  .cap-head h2 { margin: 0; font-size: 15px; }
+  .cap-head h2 { margin: 0; font-size: 15px; color: #f8fafc; }
   .cap-head span { font-size: 12px; color: #4ade80; font-weight: 700; }
-  table.matrix { width: 100%; border-collapse: collapse; min-width: 680px; table-layout: fixed; }
-  table.matrix th, table.matrix td {
-    border: 1px solid #334155; padding: 5px 4px; text-align: center; font-size: 12px;
+
+  table.matrix {
+    width: 100%; border-collapse: collapse; table-layout: fixed;
   }
-  table.matrix th { background: #1e293b; padding: 8px 4px; font-size: 12px; }
+  table.matrix th, table.matrix td {
+    border: 1px solid #334155; padding: 4px; text-align: center; vertical-align: middle;
+  }
+  table.matrix th {
+    background: #1e293b; color: #e2e8f0; font-weight: 700; font-size: 12px; padding: 8px 4px;
+  }
   table.matrix th:first-child, table.matrix td:first-child {
-    width: 135px; background: #1e293b; color: #cbd5e1; font-weight: 700; position: sticky; left: 0; z-index: 2;
+    width: 145px; background: #1e293b; color: #cbd5e1; font-weight: 700; font-size: 11px;
+    position: sticky; left: 0; z-index: 2;
   }
   .slot-cell {
-    cursor: pointer; border-radius: 6px; padding: 7px 4px; min-height: 44px;
-    display: flex; flex-direction: column; justify-content: center; align-items: center; word-break: break-word;
+    cursor: pointer; border-radius: 6px; padding: 6px 4px; min-height: 44px;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    word-break: break-word;
   }
-  .st-AVAILABLE { background: var(--avail); color: #fff; font-weight: 700; }
-  .st-PENDING { background: var(--pending); color: #fff; font-weight: 700; }
-  .st-DP { background: var(--dp); color: #1e293b; font-weight: 700; }
-  .st-PAID { background: var(--paid); color: #fff; font-weight: 700; }
-  .st-PASSED { background: var(--passed); color: #94a3b8; font-weight: 600; }
-  .p-name { font-size: 11px; font-weight: 800; line-height: 1.2; }
-  .p-meta { font-size: 10px; opacity: 0.92; margin-top: 2px; }
+  .slot-cell:hover { opacity: 0.92; }
+  .st-AVAILABLE { background: var(--avail-bg); color: #fff; font-weight: 700; }
+  .st-PENDING { background: var(--pend-bg); color: #fff; font-weight: 700; }
+  .st-DP { background: var(--dp-bg); color: var(--dp-text); font-weight: 700; }
+  .st-PAID { background: var(--paid-bg); color: #fff; font-weight: 700; }
+  .st-PASSED { background: var(--closed-bg); color: var(--closed-text); font-weight: 700; }
+  .p-name { font-size: 11px; font-weight: 800; line-height: 1.15; }
+  .p-meta { font-size: 9px; opacity: 0.92; margin-top: 2px; }
 
   /* MODALS */
-  .backdrop {
+  .modal-bg {
     display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78);
     z-index: 50; align-items: center; justify-content: center; padding: 14px;
   }
-  .backdrop.open { display: flex; }
-  .modal {
+  .modal-bg.open { display: flex; }
+  .modal-box {
     background: #1e293b; border: 1px solid #475569; border-radius: 12px;
     width: 100%; max-width: 420px; padding: 18px; max-height: 90vh; overflow-y: auto;
   }
-  .modal h3 { margin: 0 0 4px; color: #4ade80; font-size: 18px; }
-  .modal .sub { font-size: 12px; color: #cbd5e1; margin-bottom: 12px; font-weight: 600; }
-  .fg { margin-bottom: 10px; }
-  .fg label { display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 3px; font-weight: 600; }
-  .fg input, .fg select {
-    width: 100%; padding: 9px; border-radius: 7px; border: 1px solid #475569;
-    background: #0f172a; color: #fff; font-size: 14px;
+  .modal-box h3 { margin: 0 0 4px; font-size: 17px; color: #4ade80; }
+  .modal-sub { font-size: 12px; color: #cbd5e1; margin-bottom: 12px; font-weight: 600; }
+  .f-grp { margin-bottom: 10px; }
+  .f-grp label { display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 4px; font-weight: 700; }
+  .f-grp input, .f-grp select {
+    width: 100%; padding: 9px; border-radius: 8px; border: 1px solid #475569;
+    background: #0f172a; color: #fff; font-size: 13px;
   }
-  .m-btns { display: flex; gap: 8px; margin-top: 14px; }
-  .m-btns button { flex: 1; padding: 10px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  .m-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .m-btns button { flex: 1; padding: 10px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 12px; }
   .b-save { background: #22c55e; color: #052e16; }
   .b-clear { background: #dc2626; color: #fff; }
   .b-close { background: #475569; color: #fff; }
 
   .rep-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
   .rep-table th, .rep-table td { border: 1px solid #334155; padding: 7px; text-align: left; }
-  .rep-table th { background: #0f172a; }
-
-  @media (max-width: 768px) {
-    .summary-grid { grid-template-columns: repeat(2, 1fr); }
-    table.matrix { min-width: 100%; }
-    table.matrix th:first-child, table.matrix td:first-child { width: 64px; font-size: 10px; padding: 4px 2px; }
-    .time-full { display: none; }
-    .time-short { display: inline; }
+  .rep-table th { background: #0f172a; color: #4ade80; }
+  .staff-item {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #0f172a; padding: 8px 10px; border-radius: 6px; margin-bottom: 6px; font-size: 12px;
   }
-  @media (min-width: 769px) {
-    .time-full { display: inline; }
-    .time-short { display: none; }
+
+  /* MOBILE OPTIMIZATION */
+  @media (max-width: 768px) {
+    body { padding: 8px; }
+    .topbar { padding: 10px; }
+    .brand h1 { font-size: 16px; }
+    .summary-bar { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .stat-card { padding: 8px 10px; }
+    .stat-card .s-val { font-size: 15px; }
+    #captureArea { padding: 8px; }
+    table.matrix th:first-child, table.matrix td:first-child {
+      width: 56px; font-size: 10px; padding: 3px 2px;
+    }
+    table.matrix th { font-size: 11px; padding: 6px 2px; }
+    table.matrix td { padding: 2px; }
+    .slot-cell { min-height: 40px; padding: 4px 2px; }
+    .p-name { font-size: 10px; }
+    .p-meta { font-size: 8px; }
   }
 </style>
 </head>
 <body>
 
-  <!-- ACTIVATION SCREEN -->
-  <div id="activationView" class="center-screen hidden">
-    <div class="auth-card">
-      <h1>PICKLECOURT PRO CLOUD</h1>
-      <p class="sub">Activate this device to access the booking system</p>
-      <div id="actError" class="err-msg hidden"></div>
-      <span class="field-lbl">DEVICE ID (Send to Developer):</span>
-      <div class="device-box" id="deviceIdDisplay">LOADING...</div>
-      <span class="field-lbl">ACTIVATION KEY:</span>
-      <input type="text" id="actKeyInput" class="auth-input" placeholder="XXXX-XXXX-XXXX-XXXX" style="text-align:center;font-family:monospace;text-transform:uppercase;">
-      <button class="auth-btn" onclick="verifyActivation()">ACTIVATE DEVICE</button>
+<!-- 1. DEVICE ACTIVATION VIEW -->
+<div id="activationView" class="center-wrap hidden">
+  <div class="auth-card">
+    <h1>PICKEBALL JOY</h1>
+    <p class="sub">Cloud Court Management System &bull; Device Activation</p>
+    <div id="actErr" class="err-box hidden"></div>
+    <span class="lbl">YOUR DEVICE ID (Send to Developer):</span>
+    <div class="dev-box" id="dispDeviceId">PC-XXXXXXXX</div>
+    <span class="lbl">ENTER ACTIVATION KEY:</span>
+    <input type="text" id="actKeyInput" class="inp" placeholder="XXXX-XXXX-XXXX-XXXX" style="text-align:center;font-family:monospace;text-transform:uppercase;">
+    <button class="btn-full" onclick="activateDevice()">ACTIVATE DEVICE</button>
+  </div>
+</div>
+
+<!-- 2. LOGIN VIEW -->
+<div id="loginView" class="center-wrap hidden">
+  <div class="auth-card">
+    <h1 id="loginCourtTitle">PICKEBALL JOY</h1>
+    <p class="sub">Sign in as Boss / Owner or Court Staff</p>
+    <div id="loginErr" class="err-box hidden"></div>
+    <span class="lbl">USERNAME:</span>
+    <input type="text" id="loginUser" class="inp" placeholder="Enter username" autocapitalize="none" autocorrect="off">
+    <span class="lbl">PASSWORD:</span>
+    <input type="password" id="loginPass" class="inp" placeholder="Enter password" onkeydown="if(event.key==='Enter') doLogin()">
+    <button class="btn-full" onclick="doLogin()">LOGIN</button>
+  </div>
+</div>
+
+<!-- 3. MAIN DASHBOARD VIEW -->
+<div id="appView" class="hidden">
+  <div class="topbar">
+    <div class="brand">
+      <h1 id="dashCourtTitle">PICKEBALL JOY</h1>
+      <small id="userRoleBadge">Logged in as: BOSS</small>
+    </div>
+    <div class="controls">
+      <input type="date" id="datePicker" onchange="onDateChange()">
+      <button class="btn btn-gray" onclick="setToday()">Today</button>
+      <button class="btn btn-close-day" onclick="openCloseDayModal()">Close / Block Day</button>
+      <button class="btn btn-viber" onclick="saveImageForViber()">Save Image for Viber</button>
+      <button class="btn btn-report boss-only" onclick="openReportModal()">Monthly Report</button>
+      <button class="btn btn-settings boss-only" onclick="openSettingsModal()">Staff &amp; Settings</button>
+      <button class="btn btn-logout" onclick="doLogout()">Logout</button>
     </div>
   </div>
 
-  <!-- LOGIN SCREEN -->
-  <div id="loginView" class="center-screen hidden">
-    <div class="auth-card">
-      <h1 id="loginCourtTitle">PICKEBALL JOY</h1>
-      <p class="sub">Sign in with your Boss or Staff account</p>
-      <div id="loginError" class="err-msg hidden"></div>
-      <span class="field-lbl">USERNAME</span>
-      <input type="text" id="loginUser" class="auth-input" placeholder="Enter username">
-      <span class="field-lbl">PASSWORD</span>
-      <input type="password" id="loginPass" class="auth-input" placeholder="Enter password">
-      <button class="auth-btn" onclick="doLogin()">LOGIN</button>
+  <!-- SUMMARY BAR -->
+  <div class="summary-bar">
+    <div class="stat-card">
+      <div class="s-lbl">Booked / Open</div>
+      <div class="s-val s-green" id="statSlots">0 / 78</div>
+    </div>
+    <div class="stat-card">
+      <div class="s-lbl">Pending / Pay Later</div>
+      <div class="s-val s-orange" id="statPending">0</div>
+    </div>
+    <div class="stat-card boss-only">
+      <div class="s-lbl">Daily Cash</div>
+      <div class="s-val" id="statCash">&#8369;0.00</div>
+    </div>
+    <div class="stat-card boss-only">
+      <div class="s-lbl">Daily Online</div>
+      <div class="s-val s-blue" id="statOnline">&#8369;0.00</div>
+    </div>
+    <div class="stat-card boss-only">
+      <div class="s-lbl">Daily Total Sales</div>
+      <div class="s-val s-green" id="statDailyTotal">&#8369;0.00</div>
+    </div>
+    <div class="stat-card boss-only">
+      <div class="s-lbl" id="statMonthLabel">Monthly Sales</div>
+      <div class="s-val s-purple" id="statMonthlyTotal">&#8369;0.00</div>
     </div>
   </div>
 
-  <!-- MAIN APP SCREEN -->
-  <div id="appView" class="hidden">
-    <div class="topbar">
-      <div class="brand">
-        <h1 id="headerCourtName">PICKEBALL JOY</h1>
-        <small id="loggedUserInfo">Logged in as: Boss</small>
-      </div>
-      <div class="controls">
-        <input type="date" id="datePicker" onchange="loadSchedule()">
-        <button class="btn btn-today" onclick="setToday()">Today</button>
-        <button class="btn btn-viber" onclick="saveViberImage()">Save Image for Viber</button>
-        <button class="btn btn-report boss-only" onclick="openReportModal()">Monthly Report</button>
-        <button class="btn btn-settings boss-only" onclick="openSettingsModal()">Staff &amp; Settings</button>
-        <button class="btn btn-logout" onclick="doLogout()">Logout</button>
-      </div>
-    </div>
-
-    <div class="summary-grid">
-      <div class="stat-card">
-        <div class="lbl">Booked / Open</div>
-        <div class="val c-green" id="stBooked">0 hrs / 78 open</div>
-      </div>
-      <div class="stat-card">
-        <div class="lbl">Pending / Pay Later</div>
-        <div class="val c-orange" id="stPending">0</div>
-      </div>
-      <div class="stat-card boss-only">
-        <div class="lbl">Daily Cash</div>
-        <div class="val" id="stCash">&#8369;0.00</div>
-      </div>
-      <div class="stat-card boss-only">
-        <div class="lbl">Daily Online</div>
-        <div class="val c-blue" id="stOnline">&#8369;0.00</div>
-      </div>
-      <div class="stat-card boss-only">
-        <div class="lbl">Daily Total Sales</div>
-        <div class="val c-green" id="stDailyTotal">&#8369;0.00</div>
-      </div>
-      <div class="stat-card boss-only">
-        <div class="lbl">Monthly Total Sales</div>
-        <div class="val c-purple" id="stMonthlyTotal">&#8369;0.00</div>
-      </div>
-    </div>
-
-    <div class="legend">
-      <span><i class="dot" style="background:#16a34a;"></i>AVAIL</span>
-      <span><i class="dot" style="background:#ea580c;"></i>PENDING (Pay Later)</span>
-      <span><i class="dot" style="background:#eab308;"></i>DP</span>
-      <span><i class="dot" style="background:#2563eb;"></i>PAID</span>
-      <span><i class="dot" style="background:#334155;"></i>NOT AVAILABLE</span>
-    </div>
-
-    <div class="court-pills" id="courtPills">
-      <button class="pill active" onclick="filterCourt('ALL', this)">All Courts (1-6)</button>
-      <button class="pill" onclick="filterCourt('Court 1', this)">Court 1</button>
-      <button class="pill" onclick="filterCourt('Court 2', this)">Court 2</button>
-      <button class="pill" onclick="filterCourt('Court 3', this)">Court 3</button>
-      <button class="pill" onclick="filterCourt('Court 4', this)">Court 4</button>
-      <button class="pill" onclick="filterCourt('Court 5', this)">Court 5</button>
-      <button class="pill" onclick="filterCourt('Court 6', this)">Court 6</button>
-    </div>
-
-    <div id="captureArea">
-      <div class="cap-head">
-        <h2 id="capDateTitle">SCHEDULE</h2>
-        <span id="capSummaryText">Booked: 0 hrs</span>
-      </div>
-      <table class="matrix">
-        <thead>
-          <tr>
-            <th>TIME</th>
-            <th data-col="Court 1">Court 1</th>
-            <th data-col="Court 2">Court 2</th>
-            <th data-col="Court 3">Court 3</th>
-            <th data-col="Court 4">Court 4</th>
-            <th data-col="Court 5">Court 5</th>
-            <th data-col="Court 6">Court 6</th>
-          </tr>
-        </thead>
-        <tbody id="matrixBody"></tbody>
-      </table>
-    </div>
+  <!-- LEGEND -->
+  <div class="legend">
+    <span><i class="dot" style="background:#16a34a;"></i>AVAIL</span>
+    <span><i class="dot" style="background:#f97316;"></i>PENDING (Pay Later)</span>
+    <span><i class="dot" style="background:#eab308;"></i>DP</span>
+    <span><i class="dot" style="background:#2563eb;"></i>PAID</span>
+    <span><i class="dot" style="background:#334155;"></i>NOT AVAILABLE</span>
   </div>
 
-  <!-- BOOKING MODAL -->
-  <div class="backdrop" id="bookModal">
-    <div class="modal">
-      <h3 id="bmCourt">Court 1</h3>
-      <div class="sub" id="bmInfo">Date | Slot</div>
-      <input type="hidden" id="bmSlot">
-      <input type="hidden" id="bmCourtVal">
-
-      <div class="fg">
-        <label>Booking Status</label>
-        <select id="bmStatus" onchange="autoPaymentSelect()">
-          <option value="PENDING">PENDING / RESERVED (Walk-in / Pay Later)</option>
-          <option value="DP">DP (Downpayment)</option>
-          <option value="PAID">PAID (Fully Paid)</option>
-        </select>
-      </div>
-      <div class="fg">
-        <label>Payment Method</label>
-        <select id="bmMethod">
-          <option value="Unpaid">Unpaid / Pay Later (After Game)</option>
-          <option value="Cash">Cash</option>
-          <option value="GCash / Maya">GCash / Maya</option>
-          <option value="Bank Transfer">Bank Transfer</option>
-        </select>
-      </div>
-      <div class="fg">
-        <label>Player / Group Name</label>
-        <input type="text" id="bmPlayer" placeholder="e.g. Juan Dela Cruz">
-      </div>
-      <div class="fg">
-        <label>Contact / Viber # (Optional)</label>
-        <input type="text" id="bmContact" placeholder="09XX-XXX-XXXX">
-      </div>
-      <div class="fg">
-        <label>Amount Paid (&#8369;)</label>
-        <input type="number" id="bmAmount" placeholder="0" step="any">
-      </div>
-      <div class="fg">
-        <label>Notes (Optional)</label>
-        <input type="text" id="bmNotes" placeholder="e.g. Balance after game">
-      </div>
-      <div class="m-btns">
-        <button class="b-save" onclick="saveBooking()">Save</button>
-        <button class="b-clear" id="btnClearSlot" onclick="clearBooking()">Set Available</button>
-        <button class="b-close" onclick="closeModal('bookModal')">Cancel</button>
-      </div>
-    </div>
+  <!-- MOBILE COURT FILTER PILLS -->
+  <div class="court-pills" id="courtPills">
+    <button class="pill active" onclick="filterCourt('ALL', this)">All Courts (1-6)</button>
+    <button class="pill" onclick="filterCourt('Court 1', this)">Court 1</button>
+    <button class="pill" onclick="filterCourt('Court 2', this)">Court 2</button>
+    <button class="pill" onclick="filterCourt('Court 3', this)">Court 3</button>
+    <button class="pill" onclick="filterCourt('Court 4', this)">Court 4</button>
+    <button class="pill" onclick="filterCourt('Court 5', this)">Court 5</button>
+    <button class="pill" onclick="filterCourt('Court 6', this)">Court 6</button>
   </div>
 
-  <!-- MONTHLY REPORT MODAL -->
-  <div class="backdrop" id="reportModal">
-    <div class="modal" style="max-width:520px;">
-      <h3>Monthly Sales Report</h3>
-      <div class="sub">Filter collected sales per month</div>
-      <div class="fg">
-        <label>Select Month</label>
-        <input type="month" id="repMonthPicker" onchange="renderMonthlyReport()">
-      </div>
-      <div id="repTotals" style="font-size:13px;font-weight:700;color:#4ade80;margin-bottom:8px;"></div>
-      <table class="rep-table">
-        <thead>
-          <tr><th>Date</th><th>Cash</th><th>Online</th><th>Total Sales</th></tr>
-        </thead>
-        <tbody id="repBody"></tbody>
-      </table>
-      <div class="m-btns">
-        <button class="b-close" onclick="closeModal('reportModal')">Close</button>
-      </div>
+  <!-- SCHEDULE MATRIX -->
+  <div id="captureArea">
+    <div class="cap-head">
+      <h2 id="matrixDateTitle">COURT SCHEDULE &mdash;</h2>
+      <span id="matrixSubCounts">Booked: 0 hrs | Open: 78 slots</span>
+    </div>
+    <table class="matrix" id="matrixTable">
+      <thead>
+        <tr id="matrixHeadRow">
+          <th>TIME</th>
+          <th data-court="Court 1">Court 1</th>
+          <th data-court="Court 2">Court 2</th>
+          <th data-court="Court 3">Court 3</th>
+          <th data-court="Court 4">Court 4</th>
+          <th data-court="Court 5">Court 5</th>
+          <th data-court="Court 6">Court 6</th>
+        </tr>
+      </thead>
+      <tbody id="matrixBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- BOOKING MODAL -->
+<div class="modal-bg" id="bookModal">
+  <div class="modal-box">
+    <h3 id="bmTitle">Court 1</h3>
+    <div class="modal-sub" id="bmSub">2026-12-25 | 1:00 PM - 2:00 PM</div>
+    <input type="hidden" id="bmSlot">
+    <input type="hidden" id="bmCourt">
+
+    <div class="f-grp">
+      <label>Booking Status</label>
+      <select id="bmStatus" onchange="onStatusChange()">
+        <option value="PENDING">PENDING (Walk-in Pay Later / Advance)</option>
+        <option value="DP">DP (Downpayment)</option>
+        <option value="PAID">PAID (Fully Paid)</option>
+        <option value="CLOSED">NOT AVAILABLE (Closed / Blocked Slot)</option>
+        <option value="AVAILABLE">AVAILABLE (Clear / Cancel Slot)</option>
+      </select>
+    </div>
+    <div class="f-grp">
+      <label>Payment Method</label>
+      <select id="bmMethod">
+        <option value="Unpaid">Unpaid / Pay Later</option>
+        <option value="Cash">Cash</option>
+        <option value="GCash / Maya">GCash / Maya</option>
+        <option value="Bank Transfer">Bank Transfer</option>
+      </select>
+    </div>
+    <div class="f-grp">
+      <label>Player / Group Name (or Reason if Closed)</label>
+      <input type="text" id="bmPlayer" placeholder="e.g. Juan Dela Cruz or Maintenance">
+    </div>
+    <div class="f-grp">
+      <label>Contact / Viber # (Optional)</label>
+      <input type="text" id="bmContact" placeholder="e.g. 0917-123-4567">
+    </div>
+    <div class="f-grp">
+      <label>Amount Paid (&#8369;)</label>
+      <input type="number" id="bmAmount" placeholder="0" step="any">
+    </div>
+    <div class="f-grp">
+      <label>Notes (Optional)</label>
+      <input type="text" id="bmNotes" placeholder="e.g. Paddle rental / Balance">
+    </div>
+    <div class="m-btns">
+      <button class="b-save" onclick="saveBooking()">Save</button>
+      <button class="b-clear" onclick="clearBooking()">Set Available</button>
+      <button class="b-close" onclick="closeModal('bookModal')">Cancel</button>
     </div>
   </div>
+</div>
 
-  <!-- SETTINGS & STAFF MODAL -->
-  <div class="backdrop" id="settingsModal">
-    <div class="modal">
-      <h3>Court &amp; Staff Settings</h3>
-      <div class="sub">Manage Court Name, Boss Password &amp; Staff Accounts</div>
-      <div class="fg">
-        <label>Court Name</label>
-        <input type="text" id="setCourtName">
-      </div>
-      <div class="fg">
-        <label>Boss Password</label>
-        <input type="text" id="setBossPass">
-      </div>
-      <button class="auth-btn" style="margin-bottom:16px;padding:9px;" onclick="saveGeneralSettings()">Save Court &amp; Boss Settings</button>
-
-      <hr style="border-color:#334155;margin:12px 0;">
-      <div class="fg">
-        <label>Add New Staff Account</label>
-        <input type="text" id="newStaffUser" placeholder="Staff Username" style="margin-bottom:6px;">
-        <input type="text" id="newStaffPass" placeholder="Staff Password">
-      </div>
-      <button class="auth-btn" style="background:#0284c7;color:#fff;padding:9px;" onclick="addStaffAccount()">+ Add Staff</button>
-      <div id="staffList" style="margin-top:12px;font-size:13px;"></div>
-
-      <div class="m-btns">
-        <button class="b-close" onclick="closeModal('settingsModal')">Close</button>
-      </div>
+<!-- CLOSE / BLOCK DAY MODAL -->
+<div class="modal-bg" id="closeDayModal">
+  <div class="modal-box">
+    <h3>Close / Block Advance Date</h3>
+    <div class="modal-sub" id="cdDateLabel">Selected Date: 2026-12-25</div>
+    <div class="f-grp">
+      <label>Select Scope</label>
+      <select id="cdScope">
+        <option value="ALL">ALL COURTS (Whole Day Closed)</option>
+        <option value="Court 1">Court 1 Only</option>
+        <option value="Court 2">Court 2 Only</option>
+        <option value="Court 3">Court 3 Only</option>
+        <option value="Court 4">Court 4 Only</option>
+        <option value="Court 5">Court 5 Only</option>
+        <option value="Court 6">Court 6 Only</option>
+      </select>
+    </div>
+    <div class="f-grp">
+      <label>Reason / Label (Optional)</label>
+      <input type="text" id="cdReason" placeholder="e.g. Holiday, Tournament, Maintenance">
+    </div>
+    <p style="font-size:11px;color:#94a3b8;margin:6px 0 12px;">
+      Note: Existing player bookings (PENDING, DP, PAID) on this date will NOT be deleted so you can still contact them. Only open slots will be marked as NOT AVAILABLE.
+    </p>
+    <div class="m-btns">
+      <button class="b-clear" onclick="applyBlockDay()">Close / Mark Not Available</button>
+      <button class="b-save" onclick="reopenBlockedDay()">Re-open Blocked Slots</button>
+      <button class="b-close" onclick="closeModal('closeDayModal')">Cancel</button>
     </div>
   </div>
+</div>
+
+<!-- MONTHLY REPORT MODAL (BOSS ONLY) -->
+<div class="modal-bg" id="reportModal">
+  <div class="modal-box" style="max-width:520px;">
+    <h3>Monthly Sales Report</h3>
+    <div class="f-grp" style="margin-top:8px;">
+      <label>Select Month &amp; Year</label>
+      <input type="month" id="repMonthPicker" onchange="renderMonthlyReport()">
+    </div>
+    <div id="repSummary" style="font-size:13px;font-weight:700;color:#4ade80;margin-bottom:8px;"></div>
+    <table class="rep-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Hrs</th>
+          <th>Cash</th>
+          <th>Online</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody id="repTableBody"></tbody>
+    </table>
+    <div class="m-btns">
+      <button class="b-close" onclick="closeModal('reportModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- STAFF & SETTINGS MODAL (BOSS ONLY) -->
+<div class="modal-bg" id="settingsModal">
+  <div class="modal-box">
+    <h3>Court &amp; Staff Settings</h3>
+    <div class="f-grp" style="margin-top:10px;">
+      <label>Court / Business Name</label>
+      <input type="text" id="setCourtName">
+    </div>
+    <div class="f-grp">
+      <label>Change Boss Password</label>
+      <input type="text" id="setBossPass" placeholder="New Boss Password">
+    </div>
+    <button class="btn-full" style="padding:9px;font-size:13px;margin-bottom:14px;" onclick="saveGeneralSettings()">Save Name &amp; Boss Password</button>
+
+    <hr style="border-color:#334155;margin:12px 0;">
+    <h4 style="margin:0 0 8px;color:#f8fafc;font-size:14px;">Staff Accounts (Can Book, Cannot See Sales)</h4>
+    <div id="staffListWrap"></div>
+    <div style="display:flex;gap:6px;margin-top:8px;">
+      <input type="text" id="newStaffUser" placeholder="Staff Username" style="flex:1;padding:8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:12px;" autocapitalize="none">
+      <input type="text" id="newStaffPass" placeholder="Password" style="flex:1;padding:8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:12px;">
+      <button class="btn" style="background:#22c55e;color:#052e16;" onclick="addStaffAccount()">Add</button>
+    </div>
+    <div class="m-btns">
+      <button class="b-close" onclick="closeModal('settingsModal')">Done</button>
+    </div>
+  </div>
+</div>
 
 <script>
-  const DB_URL = "https://" + "pickeball-joy-default-rtdb.asia-southeast1.firebasedatabase.app";
-  const SECRET_SALT = "PICKLECOURTPRO-CLOUD-2026-DAVON";
+const DB_URL = "https://pickeball-joy-default-rtdb.asia-southeast1.firebasedatabase.app";
+const SECRET_SALT = "PICKLECOURTPRO-CLOUD-2026-DAVON";
 
-  const TIME_SLOTS = [
-    { full: "1:00 PM - 2:00 PM", short: "1-2P", endHour: 14 },
-    { full: "2:00 PM - 3:00 PM", short: "2-3P", endHour: 15 },
-    { full: "3:00 PM - 4:00 PM", short: "3-4P", endHour: 16 },
-    { full: "4:00 PM - 5:00 PM", short: "4-5P", endHour: 17 },
-    { full: "5:00 PM - 6:00 PM", short: "5-6P", endHour: 18 },
-    { full: "6:00 PM - 7:00 PM", short: "6-7P", endHour: 19 },
-    { full: "7:00 PM - 8:00 PM", short: "7-8P", endHour: 20 },
-    { full: "8:00 PM - 9:00 PM", short: "8-9P", endHour: 21 },
-    { full: "9:00 PM - 10:00 PM", short: "9-10P", endHour: 22 },
-    { full: "10:00 PM - 11:00 PM", short: "10-11P", endHour: 23 },
-    { full: "11:00 PM - 12:00 AM", short: "11-12A", endHour: 24 },
-    { full: "12:00 AM - 1:00 AM", short: "12-1A", endHour: 25 },
-    { full: "1:00 AM - 2:00 AM", short: "1-2A", endHour: 26 }
-  ];
-  const COURTS = ["Court 1", "Court 2", "Court 3", "Court 4", "Court 5", "Court 6"];
+const TIME_SLOTS = [
+  { full: "1:00 PM - 2:00 PM", short: "1-2P", endHour: 14 },
+  { full: "2:00 PM - 3:00 PM", short: "2-3P", endHour: 15 },
+  { full: "3:00 PM - 4:00 PM", short: "3-4P", endHour: 16 },
+  { full: "4:00 PM - 5:00 PM", short: "4-5P", endHour: 17 },
+  { full: "5:00 PM - 6:00 PM", short: "5-6P", endHour: 18 },
+  { full: "6:00 PM - 7:00 PM", short: "6-7P", endHour: 19 },
+  { full: "7:00 PM - 8:00 PM", short: "7-8P", endHour: 20 },
+  { full: "8:00 PM - 9:00 PM", short: "8-9P", endHour: 21 },
+  { full: "9:00 PM - 10:00 PM", short: "9-10P", endHour: 22 },
+  { full: "10:00 PM - 11:00 PM", short: "10-11P", endHour: 23 },
+  { full: "11:00 PM - 12:00 AM", short: "11-12A", endHour: 24 },
+  { full: "12:00 AM - 1:00 AM", short: "12-1A", endHour: 25 },
+  { full: "1:00 AM - 2:00 AM", short: "1-2A", endHour: 26 }
+];
+const COURTS = ["Court 1", "Court 2", "Court 3", "Court 4", "Court 5", "Court 6"];
 
-  let appData = {
-    settings: { courtName: "PICKEBALL JOY" },
-    accounts: [{ username: "boss", password: "1234", role: "boss" }],
-    bookings: {}
-  };
-  let currentUser = null;
-  let activeCourtFilter = "ALL";
+let cloudState = {
+  courtName: "PICKEBALL JOY",
+  accounts: [
+    { username: "boss", password: "1234", role: "BOSS" }
+  ],
+  bookings: {}
+};
+let currentUser = null;
+let selectedDate = "";
+let activeCourtFilter = "ALL";
 
-  // --- DEVICE ID & ACTIVATION ---
-  function getDeviceId() {
-    let id = localStorage.getItem("pc_cloud_dev_id");
-    if (!id) {
-      id = "PC-" + Math.random().toString(36).substring(2, 10).toUpperCase();
-      localStorage.setItem("pc_cloud_dev_id", id);
-    }
-    return id;
+// --- DEVICE ID & SHA-256 ACTIVATION ---
+function getDeviceId() {
+  let id = localStorage.getItem("pcp_device_id");
+  if (!id) {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let rand = "";
+    for (let i = 0; i < 8; i++) rand += chars[Math.floor(Math.random() * chars.length)];
+    id = "PC-" + rand;
+    localStorage.setItem("pcp_device_id", id);
   }
+  return id;
+}
 
-  async function computeKey(devId) {
-    const msgBuffer = new TextEncoder().encode(devId.trim().toUpperCase() + ":" + SECRET_SALT);
-    const hashBuffer = await crypto.subtle.digest("SHA-256", msgBuffer);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    const hex = hashArray.map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
-    return `${hex.slice(0,4)}-${hex.slice(4,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}`;
+async function computeExpectedKey(devId) {
+  const msg = devId.trim().toUpperCase() + ":" + SECRET_SALT;
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(msg));
+  const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+  return `${hex.slice(0,4)}-${hex.slice(4,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}`;
+}
+
+async function checkActivation() {
+  const devId = getDeviceId();
+  document.getElementById("dispDeviceId").innerText = devId;
+  const savedKey = (localStorage.getItem("pcp_license_key") || "").trim().toUpperCase();
+  const expected = await computeExpectedKey(devId);
+  if (savedKey === expected) {
+    await initCloudData();
+    showLoginOrApp();
+  } else {
+    document.getElementById("activationView").classList.remove("hidden");
   }
+}
 
-  async function checkBoot() {
-    const devId = getDeviceId();
-    document.getElementById("deviceIdDisplay").innerText = devId;
-    const savedKey = localStorage.getItem("pc_cloud_act_key");
-    const expected = await computeKey(devId);
+async function activateDevice() {
+  const devId = getDeviceId();
+  const entered = document.getElementById("actKeyInput").value.trim().toUpperCase();
+  const expected = await computeExpectedKey(devId);
+  if (entered === expected) {
+    localStorage.setItem("pcp_license_key", entered);
+    document.getElementById("activationView").classList.add("hidden");
+    await initCloudData();
+    showLoginOrApp();
+  } else {
+    const err = document.getElementById("actErr");
+    err.innerText = "Invalid Activation Key. Please check and try again.";
+    err.classList.remove("hidden");
+  }
+}
 
-    if (savedKey !== expected) {
-      document.getElementById("activationView").classList.remove("hidden");
-      return;
-    }
-
-    await fetchCloudData();
-    const savedUser = sessionStorage.getItem("pc_cloud_user");
-    if (savedUser) {
-      currentUser = JSON.parse(savedUser);
-      showMainApp();
+// --- FIREBASE SYNC ---
+async function initCloudData() {
+  try {
+    const res = await fetch(`${DB_URL}/courtData.json`);
+    const data = await res.json();
+    if (data && typeof data === "object") {
+      cloudState.courtName = data.courtName || "PICKEBALL JOY";
+      cloudState.accounts = Array.isArray(data.accounts) && data.accounts.length ? data.accounts : cloudState.accounts;
+      cloudState.bookings = data.bookings || {};
     } else {
-      document.getElementById("loginCourtTitle").innerText = appData.settings.courtName || "PICKEBALL JOY";
-      document.getElementById("loginView").classList.remove("hidden");
+      await pushCloudData();
     }
+  } catch (e) {
+    console.error("Cloud sync error:", e);
   }
+  document.getElementById("loginCourtTitle").innerText = cloudState.courtName;
+  document.getElementById("dashCourtTitle").innerText = cloudState.courtName;
+}
 
-  async function verifyActivation() {
-    const entered = document.getElementById("actKeyInput").value.trim().toUpperCase();
-    const expected = await computeKey(getDeviceId());
-    if (entered === expected) {
-      localStorage.setItem("pc_cloud_act_key", entered);
-      document.getElementById("activationView").classList.add("hidden");
-      await fetchCloudData();
-      document.getElementById("loginCourtTitle").innerText = appData.settings.courtName || "PICKEBALL JOY";
-      document.getElementById("loginView").classList.remove("hidden");
-    } else {
-      const err = document.getElementById("actError");
-      err.innerText = "Invalid Activation Key. Please check and try again.";
-      err.classList.remove("hidden");
-    }
-  }
-
-  // --- FIREBASE SYNC ---
-  async function fetchCloudData() {
-    try {
-      const res = await fetch(DB_URL + "/courtData.json");
-      const data = await res.json();
-      if (data) {
-        appData.settings = data.settings || { courtName: "PICKEBALL JOY" };
-        appData.accounts = data.accounts || [{ username: "boss", password: "1234", role: "boss" }];
-        appData.bookings = data.bookings || {};
-      } else {
-        await saveCloudData();
-      }
-    } catch (e) {
-      console.error("Sync error:", e);
-    }
-  }
-
-  async function saveCloudData() {
-    await fetch(DB_URL + "/courtData.json", {
+async function pushCloudData() {
+  try {
+    await fetch(`${DB_URL}/courtData.json`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(appData)
+      body: JSON.stringify(cloudState)
     });
+  } catch (e) {
+    alert("Network error saving to cloud. Check internet connection.");
   }
+}
 
-  // --- AUTH ---
-  function doLogin() {
-    const u = document.getElementById("loginUser").value.trim().toLowerCase();
-    const p = document.getElementById("loginPass").value.trim();
-    const found = (appData.accounts || []).find(a => a.username.toLowerCase() === u && a.password === p);
-    if (found) {
-      currentUser = found;
-      sessionStorage.setItem("pc_cloud_user", JSON.stringify(found));
-      document.getElementById("loginView").classList.add("hidden");
-      showMainApp();
-    } else {
-      const err = document.getElementById("loginError");
-      err.innerText = "Invalid username or password.";
-      err.classList.remove("hidden");
+setInterval(async () => {
+  if (!currentUser) return;
+  if (document.querySelector(".modal-bg.open")) return;
+  try {
+    const res = await fetch(`${DB_URL}/courtData.json`);
+    const data = await res.json();
+    if (data && typeof data === "object") {
+      cloudState.courtName = data.courtName || "PICKEBALL JOY";
+      cloudState.accounts = Array.isArray(data.accounts) && data.accounts.length ? data.accounts : cloudState.accounts;
+      cloudState.bookings = data.bookings || {};
+      document.getElementById("dashCourtTitle").innerText = cloudState.courtName;
+      renderDashboard();
     }
+  } catch (e) {}
+}, 8000);
+
+// --- AUTH ---
+function showLoginOrApp() {
+  const savedUser = sessionStorage.getItem("pcp_user");
+  if (savedUser) {
+    currentUser = JSON.parse(savedUser);
+    enterDashboard();
+  } else {
+    document.getElementById("loginView").classList.remove("hidden");
   }
+}
 
-  function doLogout() {
-    sessionStorage.removeItem("pc_cloud_user");
-    location.reload();
+async function doLogin() {
+  await initCloudData();
+  const u = document.getElementById("loginUser").value.trim().toLowerCase();
+  const p = document.getElementById("loginPass").value.trim();
+  const found = cloudState.accounts.find(a => a.username.trim().toLowerCase() === u && a.password.trim() === p);
+  if (found) {
+    currentUser = found;
+    sessionStorage.setItem("pcp_user", JSON.stringify(found));
+    document.getElementById("loginView").classList.add("hidden");
+    enterDashboard();
+  } else {
+    const err = document.getElementById("loginErr");
+    err.innerText = "Invalid username or password.";
+    err.classList.remove("hidden");
   }
+}
 
-  function getLocalToday() {
-    const now = new Date();
-    const offset = now.getTimezoneOffset() * 60000;
-    return new Date(now - offset).toISOString().slice(0, 10);
+function doLogout() {
+  sessionStorage.removeItem("pcp_user");
+  currentUser = null;
+  document.getElementById("appView").classList.add("hidden");
+  document.getElementById("loginUser").value = "";
+  document.getElementById("loginPass").value = "";
+  document.getElementById("loginErr").classList.add("hidden");
+  document.getElementById("loginView").classList.remove("hidden");
+}
+
+function enterDashboard() {
+  document.getElementById("appView").classList.remove("hidden");
+  document.getElementById("userRoleBadge").innerText = `Logged in as: ${currentUser.username.toUpperCase()} (${currentUser.role})`;
+  const isBoss = currentUser.role === "BOSS";
+  document.querySelectorAll(".boss-only").forEach(el => {
+    if (isBoss) el.classList.remove("hidden");
+    else el.classList.add("hidden");
+  });
+  setToday();
+}
+
+// --- DATE & PAST-TIME LOGIC ---
+function getLocalTodayStr() {
+  const now = new Date();
+  const offset = now.getTimezoneOffset() * 60000;
+  return new Date(now - offset).toISOString().slice(0, 10);
+}
+
+function setToday() {
+  selectedDate = getLocalTodayStr();
+  document.getElementById("datePicker").value = selectedDate;
+  renderDashboard();
+}
+
+function onDateChange() {
+  const val = document.getElementById("datePicker").value;
+  if (val) {
+    selectedDate = val;
+    renderDashboard();
   }
+}
 
-  function showMainApp() {
-    document.getElementById("appView").classList.remove("hidden");
-    document.getElementById("headerCourtName").innerText = appData.settings.courtName || "PICKEBALL JOY";
-    document.getElementById("loggedUserInfo").innerText = `Logged in as: ${currentUser.username.toUpperCase()} (${currentUser.role.toUpperCase()})`;
+function isSlotPassed(dateStr, endHour) {
+  const todayStr = getLocalTodayStr();
+  if (dateStr < todayStr) return true;
+  if (dateStr > todayStr) return false;
+  const now = new Date();
+  let curHour = now.getHours();
+  if (curHour < 6) curHour += 24;
+  return curHour >= endHour;
+}
 
-    const isBoss = currentUser.role === "boss";
-    document.querySelectorAll(".boss-only").forEach(el => {
-      el.classList.toggle("hidden", !isBoss);
-    });
-    document.getElementById("btnClearSlot").classList.toggle("hidden", !isBoss);
+// --- RENDER MATRIX & STATS ---
+function renderDashboard() {
+  const dayMap = cloudState.bookings[selectedDate] || {};
+  const isMobile = window.innerWidth <= 768;
 
-    const dp = document.getElementById("datePicker");
-    if (!dp.value) dp.value = getLocalToday();
-    renderSchedule();
-  }
+  const dObj = new Date(selectedDate + "T00:00:00");
+  const dispDate = dObj.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", weekday: "long" });
+  document.getElementById("matrixDateTitle").innerText = `SCHEDULE — ${dispDate}`;
 
-  async function loadSchedule() {
-    await fetchCloudData();
-    renderSchedule();
-  }
+  let bookedHrs = 0;
+  let unavailSlots = 0;
+  let pendingCnt = 0;
+  let cashSum = 0;
+  let onlineSum = 0;
 
-  function setToday() {
-    document.getElementById("datePicker").value = getLocalToday();
-    loadSchedule();
-  }
+  const tbody = document.getElementById("matrixBody");
+  tbody.innerHTML = "";
 
-  function filterCourt(court, btn) {
-    activeCourtFilter = court;
-    document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
-    btn.classList.add("active");
-    applyColumnFilter();
-  }
+  TIME_SLOTS.forEach(slotObj => {
+    const tr = document.createElement("tr");
+    const tdTime = document.createElement("td");
+    tdTime.innerText = isMobile ? slotObj.short : slotObj.full;
+    tr.appendChild(tdTime);
 
-  function applyColumnFilter() {
-    document.querySelectorAll("[data-col]").forEach(el => {
-      const col = el.getAttribute("data-col");
-      el.style.display = (activeCourtFilter === "ALL" || activeCourtFilter === col) ? "" : "none";
-    });
-  }
+    const passed = isSlotPassed(selectedDate, slotObj.endHour);
 
-  function isSlotPassed(selDate, endHour) {
-    const today = getLocalToday();
-    if (selDate < today) return true;
-    if (selDate > today) return false;
-    const now = new Date();
-    let curHour = now.getHours();
-    if (curHour < 6) curHour += 24;
-    return curHour >= endHour;
-  }
+    COURTS.forEach(court => {
+      const td = document.createElement("td");
+      td.setAttribute("data-court", court);
+      if (activeCourtFilter !== "ALL" && activeCourtFilter !== court) {
+        td.classList.add("hidden");
+      }
 
-  function renderSchedule() {
-    const selDate = document.getElementById("datePicker").value;
-    const dayBookings = (appData.bookings && appData.bookings[selDate]) ? appData.bookings[selDate] : {};
-    const tbody = document.getElementById("matrixBody");
-    tbody.innerHTML = "";
+      const key = `${slotObj.full}__${court}`;
+      const rec = dayMap[key];
+      const div = document.createElement("div");
+      div.className = "slot-cell ";
 
-    let bookedCount = 0;
-    let openCount = 0;
-    let pendingCount = 0;
-    let cashTotal = 0;
-    let onlineTotal = 0;
-
-    TIME_SLOTS.forEach((slotObj, sIdx) => {
-      const tr = document.createElement("tr");
-      const tdTime = document.createElement("td");
-      tdTime.innerHTML = `<span class="time-full">${slotObj.full}</span><span class="time-short">${slotObj.short}</span>`;
-      tr.appendChild(tdTime);
-
-      const passed = isSlotPassed(selDate, slotObj.endHour);
-
-      COURTS.forEach((court, cIdx) => {
-        const key = `${sIdx}_${cIdx}`;
-        const rec = dayBookings[key];
-        const td = document.createElement("td");
-        td.setAttribute("data-col", court);
-
-        const div = document.createElement("div");
-        div.className = "slot-cell";
-
-        if (rec && rec.status && rec.status !== "AVAILABLE") {
-          bookedCount++;
-          if (rec.status === "PENDING") pendingCount++;
-          const amt = parseFloat(rec.amount) || 0;
-          if (rec.method === "Cash") cashTotal += amt;
-          else if (rec.method === "GCash / Maya" || rec.method === "Bank Transfer") onlineTotal += amt;
-
-          div.classList.add("st-" + rec.status);
-          div.innerHTML = `<div class="p-name">${rec.player}</div><div class="p-meta">${rec.status}${amt > 0 ? " • ₱" + amt.toLocaleString() : ""}</div>`;
-        } else if (passed) {
-          div.classList.add("st-PASSED");
-          div.innerHTML = `<div class="p-name">NOT AVAILABLE</div>`;
-
-        } else {
-          openCount++;
-          div.classList.add("st-AVAILABLE");
-          div.innerHTML = `<div class="p-name">AVAIL</div>`;
+      if (rec && rec.status === "CLOSED") {
+        unavailSlots++;
+        div.classList.add("st-PASSED");
+        const reasonTxt = rec.player_name ? rec.player_name : "NOT AVAILABLE";
+        div.innerHTML = `<div class="p-name">${reasonTxt}</div>`;
+      } else if (rec && rec.status && rec.status !== "AVAILABLE") {
+        bookedHrs++;
+        unavailSlots++;
+        if (rec.status === "PENDING") pendingCnt++;
+        const amt = parseFloat(rec.amount || 0);
+        if (rec.status === "DP" || rec.status === "PAID") {
+          if (rec.method === "Cash") cashSum += amt;
+          else if (rec.method === "GCash / Maya" || rec.method === "Bank Transfer") onlineSum += amt;
         }
-
-        div.onclick = () => openBookingModal(sIdx, cIdx, slotObj.full, court, rec);
-        td.appendChild(div);
-        tr.appendChild(td);
-      });
-
-      tbody.appendChild(tr);
-    });
-
-    // Monthly totals
-    const monthPrefix = selDate.slice(0, 7);
-    let monthlyTotal = 0;
-    Object.keys(appData.bookings || {}).forEach(d => {
-      if (d.startsWith(monthPrefix)) {
-        Object.values(appData.bookings[d] || {}).forEach(b => {
-          if (b && b.method && b.method !== "Unpaid") {
-            monthlyTotal += (parseFloat(b.amount) || 0);
-          }
-        });
+        div.classList.add(`st-${rec.status}`);
+        const amtTag = amt > 0 ? ` • ₱${amt.toLocaleString()}` : "";
+        div.innerHTML = `<div class="p-name">${rec.player_name}</div><div class="p-meta">${rec.status}${amtTag}</div>`;
+      } else if (passed) {
+        unavailSlots++;
+        div.classList.add("st-PASSED");
+        div.innerHTML = `<div class="p-name">NOT AVAILABLE</div>`;
+      } else {
+        div.classList.add("st-AVAILABLE");
+        div.innerHTML = `<div class="p-name">AVAIL</div>`;
       }
+
+      div.onclick = () => openBookModal(slotObj.full, court, rec);
+      td.appendChild(div);
+      tr.appendChild(td);
     });
 
-    const dailyTotal = cashTotal + onlineTotal;
-    document.getElementById("stBooked").innerText = `${bookedCount} hrs / ${openCount} open`;
-    document.getElementById("stPending").innerText = pendingCount;
-    document.getElementById("stCash").innerText = `₱${cashTotal.toLocaleString("en-PH", {minimumFractionDigits:2})}`;
-    document.getElementById("stOnline").innerText = `₱${onlineTotal.toLocaleString("en-PH", {minimumFractionDigits:2})}`;
-    document.getElementById("stDailyTotal").innerText = `₱${dailyTotal.toLocaleString("en-PH", {minimumFractionDigits:2})}`;
-    document.getElementById("stMonthlyTotal").innerText = `₱${monthlyTotal.toLocaleString("en-PH", {minimumFractionDigits:2})}`;
+    tbody.appendChild(tr);
+  });
 
-    document.getElementById("capDateTitle").innerText = `${appData.settings.courtName || "PICKEBALL JOY"} — ${selDate}`;
-    document.getElementById("capSummaryText").innerText = `Booked: ${bookedCount} hrs | Open: ${openCount} slots`;
-    applyColumnFilter();
-  }
+  const totalSlots = TIME_SLOTS.length * COURTS.length;
+  const openSlots = Math.max(0, totalSlots - unavailSlots);
+  const dailyTotal = cashSum + onlineSum;
 
-  // --- BOOKING MODAL ---
-  function openBookingModal(sIdx, cIdx, slotLabel, courtLabel, rec) {
-    const selDate = document.getElementById("datePicker").value;
-    document.getElementById("bmCourt").innerText = courtLabel;
-    document.getElementById("bmInfo").innerText = `${selDate} | ${slotLabel}`;
-    document.getElementById("bmSlot").value = `${sIdx}_${cIdx}`;
-    document.getElementById("bmCourtVal").value = courtLabel;
+  document.getElementById("statSlots").innerText = `${bookedHrs} / ${openSlots}`;
+  document.getElementById("statPending").innerText = pendingCnt;
+  document.getElementById("statCash").innerText = `₱${cashSum.toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
+  document.getElementById("statOnline").innerText = `₱${onlineSum.toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
+  document.getElementById("statDailyTotal").innerText = `₱${dailyTotal.toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
+  document.getElementById("matrixSubCounts").innerText = `Booked: ${bookedHrs} hrs | Open: ${openSlots} slots`;
 
-    document.getElementById("bmStatus").value = rec ? rec.status : "PENDING";
-    document.getElementById("bmMethod").value = rec ? (rec.method || "Unpaid") : "Unpaid";
-    document.getElementById("bmPlayer").value = rec ? (rec.player || "") : "";
-    document.getElementById("bmContact").value = rec ? (rec.contact || "") : "";
-    document.getElementById("bmAmount").value = rec ? (rec.amount || "") : "";
-    document.getElementById("bmNotes").value = rec ? (rec.notes || "") : "";
-
-    document.getElementById("bookModal").classList.add("open");
-  }
-
-  function autoPaymentSelect() {
-    const st = document.getElementById("bmStatus").value;
-    const m = document.getElementById("bmMethod");
-    if ((st === "DP" || st === "PAID") && m.value === "Unpaid") {
-      m.value = "Cash";
-    } else if (st === "PENDING") {
-      m.value = "Unpaid";
+  // Compute Monthly Total
+  const ymPrefix = selectedDate.slice(0, 7);
+  let monthTotal = 0;
+  Object.keys(cloudState.bookings).forEach(dKey => {
+    if (dKey.startsWith(ymPrefix)) {
+      const bMap = cloudState.bookings[dKey] || {};
+      Object.values(bMap).forEach(r => {
+        if (r && (r.status === "DP" || r.status === "PAID")) {
+          monthTotal += parseFloat(r.amount || 0);
+        }
+      });
     }
+  });
+  const mLabel = dObj.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+  document.getElementById("statMonthLabel").innerText = `${mLabel} Sales`;
+  document.getElementById("statMonthlyTotal").innerText = `₱${monthTotal.toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
+}
+
+function filterCourt(court, btn) {
+  activeCourtFilter = court;
+  document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+  btn.classList.add("active");
+  document.querySelectorAll("#matrixTable th[data-court], #matrixTable td[data-court]").forEach(cell => {
+    const c = cell.getAttribute("data-court");
+    if (court === "ALL" || c === court) cell.classList.remove("hidden");
+    else cell.classList.add("hidden");
+  });
+}
+
+// --- BOOKING MODAL ---
+function openBookModal(slot, court, rec) {
+  document.getElementById("bmSlot").value = slot;
+  document.getElementById("bmCourt").value = court;
+  document.getElementById("bmTitle").innerText = court;
+  document.getElementById("bmSub").innerText = `${selectedDate} | ${slot}`;
+
+  if (rec && rec.status && rec.status !== "AVAILABLE") {
+    document.getElementById("bmStatus").value = rec.status;
+    document.getElementById("bmMethod").value = rec.method || "Unpaid";
+    document.getElementById("bmPlayer").value = rec.player_name || "";
+    document.getElementById("bmContact").value = rec.contact || "";
+    document.getElementById("bmAmount").value = rec.amount || "";
+    document.getElementById("bmNotes").value = rec.notes || "";
+  } else {
+    document.getElementById("bmStatus").value = "PENDING";
+    document.getElementById("bmMethod").value = "Unpaid";
+    document.getElementById("bmPlayer").value = "";
+    document.getElementById("bmContact").value = "";
+    document.getElementById("bmAmount").value = "";
+    document.getElementById("bmNotes").value = "";
+  }
+  document.getElementById("bookModal").classList.add("open");
+}
+
+function onStatusChange() {
+  const st = document.getElementById("bmStatus").value;
+  const meth = document.getElementById("bmMethod");
+  if ((st === "DP" || st === "PAID") && meth.value === "Unpaid") {
+    meth.value = "Cash";
+  } else if (st === "PENDING" || st === "CLOSED") {
+    meth.value = "Unpaid";
+  }
+}
+
+async function saveBooking() {
+  const slot = document.getElementById("bmSlot").value;
+  const court = document.getElementById("bmCourt").value;
+  const status = document.getElementById("bmStatus").value;
+  const method = document.getElementById("bmMethod").value;
+  const player = document.getElementById("bmPlayer").value.trim();
+  const contact = document.getElementById("bmContact").value.trim();
+  const amount = parseFloat(document.getElementById("bmAmount").value) || 0;
+  const notes = document.getElementById("bmNotes").value.trim();
+
+  if (status !== "AVAILABLE" && status !== "CLOSED" && !player) {
+    alert("Please enter the Player or Group Name.");
+    return;
   }
 
-  async function saveBooking() {
-    const selDate = document.getElementById("datePicker").value;
-    const key = document.getElementById("bmSlot").value;
-    const player = document.getElementById("bmPlayer").value.trim();
-    if (!player) {
-      alert("Please enter the Player or Group Name.");
-      return;
-    }
-    if (!appData.bookings) appData.bookings = {};
-    if (!appData.bookings[selDate]) appData.bookings[selDate] = {};
+  if (!cloudState.bookings[selectedDate]) cloudState.bookings[selectedDate] = {};
+  const key = `${slot}__${court}`;
 
-    appData.bookings[selDate][key] = {
-      status: document.getElementById("bmStatus").value,
-      method: document.getElementById("bmMethod").value,
-      player: player,
-      contact: document.getElementById("bmContact").value.trim(),
-      amount: parseFloat(document.getElementById("bmAmount").value) || 0,
-      notes: document.getElementById("bmNotes").value.trim(),
-      updatedBy: currentUser.username
+  if (status === "AVAILABLE") {
+    delete cloudState.bookings[selectedDate][key];
+  } else {
+    cloudState.bookings[selectedDate][key] = {
+      status,
+      method,
+      player_name: status === "CLOSED" ? (player || "NOT AVAILABLE") : player,
+      contact,
+      amount: status === "CLOSED" ? 0 : amount,
+      notes
     };
-
-    closeModal("bookModal");
-    await saveCloudData();
-    renderSchedule();
   }
 
-  async function clearBooking() {
-    const selDate = document.getElementById("datePicker").value;
-    const key = document.getElementById("bmSlot").value;
-    if (appData.bookings && appData.bookings[selDate]) {
-      delete appData.bookings[selDate][key];
-    }
-    closeModal("bookModal");
-    await saveCloudData();
-    renderSchedule();
-  }
+  closeModal("bookModal");
+  renderDashboard();
+  await pushCloudData();
+}
 
-  function closeModal(id) {
-    document.getElementById(id).classList.remove("open");
-  }
+async function clearBooking() {
+  document.getElementById("bmStatus").value = "AVAILABLE";
+  await saveBooking();
+}
 
-  // --- VIBER IMAGE EXPORT ---
-  function saveViberImage() {
-    const selDate = document.getElementById("datePicker").value;
-    const prevFilter = activeCourtFilter;
-    document.querySelectorAll("[data-col]").forEach(el => el.style.display = "");
-    html2canvas(document.getElementById("captureArea"), { backgroundColor: "#0f172a", scale: 2 }).then(canvas => {
-      const link = document.createElement("a");
-      link.download = `PickleCourt_Schedule_${selDate}.png`;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-      activeCourtFilter = prevFilter;
-      applyColumnFilter();
-    });
-  }
+// --- CLOSE / BLOCK ADVANCE DATE ---
+function openCloseDayModal() {
+  document.getElementById("cdDateLabel").innerText = `Selected Date: ${selectedDate}`;
+  document.getElementById("cdScope").value = "ALL";
+  document.getElementById("cdReason").value = "";
+  document.getElementById("closeDayModal").classList.add("open");
+}
 
-  // --- MONTHLY REPORT ---
-  function openReportModal() {
-    const selDate = document.getElementById("datePicker").value;
-    document.getElementById("repMonthPicker").value = selDate.slice(0, 7);
-    renderMonthlyReport();
-    document.getElementById("reportModal").classList.add("open");
-  }
+async function applyBlockDay() {
+  const scope = document.getElementById("cdScope").value;
+  const reason = document.getElementById("cdReason").value.trim() || "NOT AVAILABLE";
+  const targetCourts = scope === "ALL" ? COURTS : [scope];
 
-  function renderMonthlyReport() {
-    const m = document.getElementById("repMonthPicker").value;
-    const tbody = document.getElementById("repBody");
-    tbody.innerHTML = "";
-    let mCash = 0, mOnline = 0;
+  if (!cloudState.bookings[selectedDate]) cloudState.bookings[selectedDate] = {};
 
-    const dates = Object.keys(appData.bookings || {}).filter(d => d.startsWith(m)).sort();
-    dates.forEach(d => {
-      let dCash = 0, dOnline = 0;
-      Object.values(appData.bookings[d] || {}).forEach(b => {
-        const amt = parseFloat(b.amount) || 0;
-        if (b.method === "Cash") dCash += amt;
-        else if (b.method === "GCash / Maya" || b.method === "Bank Transfer") dOnline += amt;
-      });
-      if (dCash + dOnline > 0) {
-        mCash += dCash;
-        mOnline += dOnline;
-        const tr = document.createElement("tr");
-        tr.innerHTML = `<td><a href="#" style="color:#60a5fa;" onclick="jumpDate('${d}')">${d}</a></td><td>₱${dCash.toLocaleString()}</td><td>₱${dOnline.toLocaleString()}</td><td><strong>₱${(dCash+dOnline).toLocaleString()}</strong></td>`;
-        tbody.appendChild(tr);
+  TIME_SLOTS.forEach(s => {
+    targetCourts.forEach(c => {
+      const key = `${s.full}__${c}`;
+      const existing = cloudState.bookings[selectedDate][key];
+      if (!existing || existing.status === "AVAILABLE" || existing.status === "CLOSED") {
+        cloudState.bookings[selectedDate][key] = {
+          status: "CLOSED",
+          method: "Unpaid",
+          player_name: reason,
+          contact: "",
+          amount: 0,
+          notes: "Blocked by Admin/Staff"
+        };
       }
     });
-    document.getElementById("repTotals").innerText = `Month Total: ₱${(mCash+mOnline).toLocaleString("en-PH", {minimumFractionDigits:2})} (Cash: ₱${mCash.toLocaleString()} | Online: ₱${mOnline.toLocaleString()})`;
+  });
+
+  closeModal("closeDayModal");
+  renderDashboard();
+  await pushCloudData();
+}
+
+async function reopenBlockedDay() {
+  const scope = document.getElementById("cdScope").value;
+  const targetCourts = scope === "ALL" ? COURTS : [scope];
+  const dayMap = cloudState.bookings[selectedDate];
+
+  if (dayMap) {
+    TIME_SLOTS.forEach(s => {
+      targetCourts.forEach(c => {
+        const key = `${s.full}__${c}`;
+        if (dayMap[key] && dayMap[key].status === "CLOSED") {
+          delete dayMap[key];
+        }
+      });
+    });
   }
 
-  function jumpDate(d) {
-    closeModal("reportModal");
-    document.getElementById("datePicker").value = d;
-    renderSchedule();
-  }
+  closeModal("closeDayModal");
+  renderDashboard();
+  await pushCloudData();
+}
 
-  // --- SETTINGS & STAFF ---
-  function openSettingsModal() {
-    document.getElementById("setCourtName").value = appData.settings.courtName || "PICKEBALL JOY";
-    const boss = appData.accounts.find(a => a.role === "boss");
-    document.getElementById("setBossPass").value = boss ? boss.password : "1234";
-    renderStaffList();
-    document.getElementById("settingsModal").classList.add("open");
-  }
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
 
-  async function saveGeneralSettings() {
-    appData.settings.courtName = document.getElementById("setCourtName").value.trim() || "PICKEBALL JOY";
-    const boss = appData.accounts.find(a => a.role === "boss");
-    if (boss) boss.password = document.getElementById("setBossPass").value.trim() || "1234";
-    await saveCloudData();
-    document.getElementById("headerCourtName").innerText = appData.settings.courtName;
-    alert("Settings saved!");
-  }
+// --- VIBER IMAGE EXPORT ---
+function saveImageForViber() {
+  const area = document.getElementById("captureArea");
+  html2canvas(area, { backgroundColor: "#0f172a", scale: 2 }).then(canvas => {
+    const link = document.createElement("a");
+    link.download = `PickeballJoy_${selectedDate}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  });
+}
 
-  function renderStaffList() {
-    const box = document.getElementById("staffList");
-    const staffs = appData.accounts.filter(a => a.role === "staff");
-    if (!staffs.length) {
-      box.innerHTML = "<em style='color:#94a3b8;'>No staff accounts yet.</em>";
-      return;
+// --- MONTHLY REPORT ---
+function openReportModal() {
+  document.getElementById("repMonthPicker").value = selectedDate.slice(0, 7);
+  renderMonthlyReport();
+  document.getElementById("reportModal").classList.add("open");
+}
+
+function renderMonthlyReport() {
+  const ym = document.getElementById("repMonthPicker").value;
+  const tbody = document.getElementById("repTableBody");
+  tbody.innerHTML = "";
+
+  let grandTotal = 0;
+  let grandCash = 0;
+  let grandOnline = 0;
+
+  const dates = Object.keys(cloudState.bookings).filter(d => d.startsWith(ym)).sort();
+  dates.forEach(d => {
+    const bMap = cloudState.bookings[d] || {};
+    let hrs = 0, cash = 0, online = 0;
+    Object.values(bMap).forEach(r => {
+      if (r && (r.status === "DP" || r.status === "PAID")) {
+        hrs++;
+        const amt = parseFloat(r.amount || 0);
+        if (r.method === "Cash") cash += amt;
+        else if (r.method === "GCash / Maya" || r.method === "Bank Transfer") online += amt;
+      }
+    });
+    const tot = cash + online;
+    if (hrs > 0 || tot > 0) {
+      grandTotal += tot; grandCash += cash; grandOnline += online;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td><a href="#" style="color:#60a5fa;" onclick="jumpToDate('${d}');return false;">${d}</a></td>
+                      <td>${hrs}</td>
+                      <td>₱${cash.toLocaleString()}</td>
+                      <td>₱${online.toLocaleString()}</td>
+                      <td><b>₱${tot.toLocaleString()}</b></td>`;
+      tbody.appendChild(tr);
     }
-    box.innerHTML = staffs.map((s, idx) => `
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px;background:#0f172a;border-radius:6px;margin-bottom:4px;">
-        <span><strong>${s.username}</strong> (Pass: ${s.password})</span>
-        <button style="background:#dc2626;color:#fff;border:none;border-radius:4px;padding:4px 8px;cursor:pointer;" onclick="removeStaff('${s.username}')">Remove</button>
-      </div>
-    `).join("");
-  }
+  });
 
-  async function addStaffAccount() {
-    const u = document.getElementById("newStaffUser").value.trim();
-    const p = document.getElementById("newStaffPass").value.trim();
-    if (!u || !p) return alert("Enter staff username and password.");
-    if (appData.accounts.some(a => a.username.toLowerCase() === u.toLowerCase())) {
-      return alert("Username already exists.");
+  document.getElementById("repSummary").innerText =
+    `Total: ₱${grandTotal.toLocaleString()} (Cash: ₱${grandCash.toLocaleString()} | Online: ₱${grandOnline.toLocaleString()})`;
+}
+
+function jumpToDate(d) {
+  selectedDate = d;
+  document.getElementById("datePicker").value = d;
+  closeModal("reportModal");
+  renderDashboard();
+}
+
+// --- SETTINGS & STAFF ---
+function openSettingsModal() {
+  document.getElementById("setCourtName").value = cloudState.courtName;
+  const bossAcc = cloudState.accounts.find(a => a.role === "BOSS");
+  document.getElementById("setBossPass").value = bossAcc ? bossAcc.password : "1234";
+  renderStaffList();
+  document.getElementById("settingsModal").classList.add("open");
+}
+
+function renderStaffList() {
+  const wrap = document.getElementById("staffListWrap");
+  wrap.innerHTML = "";
+  cloudState.accounts.forEach((acc, idx) => {
+    if (acc.role === "STAFF") {
+      const div = document.createElement("div");
+      div.className = "staff-item";
+      div.innerHTML = `<span><b>${acc.username}</b> (Pass: ${acc.password})</span>
+                       <button class="btn b-clear" style="padding:4px 8px;font-size:11px;" onclick="removeStaff(${idx})">Remove</button>`;
+      wrap.appendChild(div);
     }
-    appData.accounts.push({ username: u, password: p, role: "staff" });
-    document.getElementById("newStaffUser").value = "";
-    document.getElementById("newStaffPass").value = "";
-    await saveCloudData();
-    renderStaffList();
-  }
+  });
+}
 
-  async function removeStaff(uname) {
-    appData.accounts = appData.accounts.filter(a => a.username !== uname);
-    await saveCloudData();
-    renderStaffList();
-  }
+async function saveGeneralSettings() {
+  const newName = document.getElementById("setCourtName").value.trim() || "PICKEBALL JOY";
+  const newPass = document.getElementById("setBossPass").value.trim() || "1234";
+  cloudState.courtName = newName;
+  const bossAcc = cloudState.accounts.find(a => a.role === "BOSS");
+  if (bossAcc) bossAcc.password = newPass;
+  document.getElementById("dashCourtTitle").innerText = newName;
+  await pushCloudData();
+  alert("Settings saved!");
+}
 
-  checkBoot();
+async function addStaffAccount() {
+  const u = document.getElementById("newStaffUser").value.trim();
+  const p = document.getElementById("newStaffPass").value.trim();
+  if (!u || !p) { alert("Enter staff username and password."); return; }
+  if (cloudState.accounts.some(a => a.username.toLowerCase() === u.toLowerCase())) {
+    alert("Username already exists."); return;
+  }
+  cloudState.accounts.push({ username: u, password: p, role: "STAFF" });
+  document.getElementById("newStaffUser").value = "";
+  document.getElementById("newStaffPass").value = "";
+  renderStaffList();
+  await pushCloudData();
+}
+
+async function removeStaff(idx) {
+  cloudState.accounts.splice(idx, 1);
+  renderStaffList();
+  await pushCloudData();
+}
+
+window.addEventListener("resize", () => { if (currentUser) renderDashboard(); });
+checkActivation();
 </script>
 </body>
 </html>
