@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PickleCourt Pro 2026 - Cloud</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --avail: #16a34a;
+    --pending: #ea580c;
+    --dp: #eab308;
+    --paid: #2563eb;
+    --passed: #334155;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--bg); color: var(--text); padding: 12px;
+  }
+  .hidden { display: none !important; }
+
+  /* AUTH & ACTIVATION CARDS */
+  .center-screen {
+    min-height: 92vh; display: flex; align-items: center; justify-content: center; padding: 12px;
+  }
+  .auth-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 26px; width: 100%; max-width: 400px; box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+  }
+  .auth-card h1 { margin: 0 0 6px; font-size: 22px; color: #4ade80; text-align: center; }
+  .auth-card p.sub { margin: 0 0 18px; font-size: 13px; color: var(--muted); text-align: center; }
+  .device-box {
+    background: #0f172a; border: 1px dashed #22c55e; padding: 12px; border-radius: 8px;
+    font-family: monospace; font-size: 18px; text-align: center; letter-spacing: 2px;
+    color: #4ade80; margin-bottom: 16px; user-select: all;
+  }
+  .field-lbl { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 5px; font-weight: 600; }
+  .auth-input {
+    width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #475569;
+    background: #0f172a; color: #fff; font-size: 15px; margin-bottom: 14px;
+  }
+  .auth-btn {
+    width: 100%; padding: 12px; border: none; border-radius: 8px; background: #22c55e;
+    color: #052e16; font-weight: 800; font-size: 15px; cursor: pointer;
+  }
+  .auth-btn:hover { background: #16a34a; color: #fff; }
+  .err-msg {
+    background: #7f1d1d; color: #fecaca; padding: 9px; border-radius: 6px;
+    font-size: 13px; text-align: center; margin-bottom: 12px;
+  }
+
+  /* TOPBAR */
+  .topbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; background: var(--panel); padding: 12px 16px; border-radius: 10px;
+    border: 1px solid var(--border); margin-bottom: 12px;
+  }
+  .brand h1 { margin: 0; font-size: 19px; color: #4ade80; }
+  .brand small { color: var(--muted); font-size: 12px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  input[type="date"] {
+    padding: 8px 10px; border-radius: 8px; border: 1px solid #475569;
+    background: #0f172a; color: #fff; font-size: 13px; font-weight: 600;
+  }
+  .btn {
+    padding: 8px 12px; border: none; border-radius: 8px; font-weight: 700;
+    font-size: 12px; cursor: pointer; color: #fff;
+  }
+  .btn-today { background: #334155; }
+  .btn-viber { background: #7c3aed; }
+  .btn-report { background: #0284c7; }
+  .btn-settings { background: #475569; }
+  .btn-logout { background: #dc2626; }
+
+  /* SUMMARY CARDS */
+  .summary-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px; margin-bottom: 12px;
+  }
+  .stat-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+  }
+  .stat-card .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+  .stat-card .val { font-size: 17px; font-weight: 800; margin-top: 3px; }
+  .c-green { color: #4ade80; }
+  .c-orange { color: #fb923c; }
+  .c-blue { color: #60a5fa; }
+  .c-purple { color: #c084fc; }
+
+  /* LEGEND & COURT PILLS */
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; font-weight: 600; margin-bottom: 10px;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; margin-right: 4px; }
+  .court-pills {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px;
+  }
+  .pill {
+    padding: 6px 12px; border-radius: 20px; border: 1px solid #475569; background: #1e293b;
+    color: #cbd5e1; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .pill.active { background: #22c55e; color: #052e16; border-color: #22c55e; }
+
+  /* MATRIX */
+  #captureArea {
+    background: #0f172a; padding: 12px; border-radius: 10px; border: 1px solid var(--border); overflow-x: auto;
+  }
+  .cap-head {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+    padding-bottom: 6px; border-bottom: 1px solid #334155;
+  }
+  .cap-head h2 { margin: 0; font-size: 15px; }
+  .cap-head span { font-size: 12px; color: #4ade80; font-weight: 700; }
+  table.matrix { width: 100%; border-collapse: collapse; min-width: 680px; table-layout: fixed; }
+  table.matrix th, table.matrix td {
+    border: 1px solid #334155; padding: 5px 4px; text-align: center; font-size: 12px;
+  }
+  table.matrix th { background: #1e293b; padding: 8px 4px; font-size: 12px; }
+  table.matrix th:first-child, table.matrix td:first-child {
+    width: 135px; background: #1e293b; color: #cbd5e1; font-weight: 700; position: sticky; left: 0; z-index: 2;
+  }
+  .slot-cell {
+    cursor: pointer; border-radius: 6px; padding: 7px 4px; min-height: 44px;
+    display: flex; flex-direction: column; justify-content: center; align-items: center; word-break: break-word;
+  }
+  .st-AVAILABLE { background: var(--avail); color: #fff; font-weight: 700; }
+  .st-PENDING { background: var(--pending); color: #fff; font-weight: 700; }
+  .st-DP { background: var(--dp); color: #1e293b; font-weight: 700; }
+  .st-PAID { background: var(--paid); color: #fff; font-weight: 700; }
+  .st-PASSED { background: var(--passed); color: #94a3b8; font-weight: 600; }
+  .p-name { font-size: 11px; font-weight: 800; line-height: 1.2; }
+  .p-meta { font-size: 10px; opacity: 0.92; margin-top: 2px; }
+
+  /* MODALS */
+  .backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78);
+    z-index: 50; align-items: center; justify-content: center; padding: 14px;
+  }
+  .backdrop.open { display: flex; }
+  .modal {
+    background: #1e293b; border: 1px solid #475569; border-radius: 12px;
+    width: 100%; max-width: 420px; padding: 18px; max-height: 90vh; overflow-y: auto;
+  }
+  .modal h3 { margin: 0 0 4px; color: #4ade80; font-size: 18px; }
+  .modal .sub { font-size: 12px; color: #cbd5e1; margin-bottom: 12px; font-weight: 600; }
+  .fg { margin-bottom: 10px; }
+  .fg label { display: block; font-size: 11px; color: #cbd5e1; margin-bottom: 3px; font-weight: 600; }
+  .fg input, .fg select {
+    width: 100%; padding: 9px; border-radius: 7px; border: 1px solid #475569;
+    background: #0f172a; color: #fff; font-size: 14px;
+  }
+  .m-btns { display: flex; gap: 8px; margin-top: 14px; }
+  .m-btns button { flex: 1; padding: 10px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  .b-save { background: #22c55e; color: #052e16; }
+  .b-clear { background: #dc2626; color: #fff; }
+  .b-close { background: #475569; color: #fff; }
+
+  .rep-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
+  .rep-table th, .rep-table td { border: 1px solid #334155; padding: 7px; text-align: left; }
+  .rep-table th { background: #0f172a; }
+
+  @media (max-width: 768px) {
+    .summary-grid { grid-template-columns: repeat(2, 1fr); }
+    table.matrix { min-width: 100%; }
+    table.matrix th:first-child, table.matrix td:first-child { width: 64px; font-size: 10px; padding: 4px 2px; }
+    .time-full { display: none; }
+    .time-short { display: inline; }
+  }
+  @media (min-width: 769px) {
+    .time-full { display: inline; }
+    .time-short { display: none; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ACTIVATION SCREEN -->
+  <div id="activationView" class="center-screen hidden">
+    <div class="auth-card">
+      <h1>PICKLECOURT PRO CLOUD</h1>
+      <p class="sub">Activate this device to access the booking system</p>
+      <div id="actError" class="err-msg hidden"></div>
+      <span class="field-lbl">DEVICE ID (Send to Developer):</span>
+      <div class="device-box" id="deviceIdDisplay">LOADING...</div>
+      <span class="field-lbl">ACTIVATION KEY:</span>
+      <input type="text" id="actKeyInput" class="auth-input" placeholder="XXXX-XXXX-XXXX-XXXX" style="text-align:center;font-family:monospace;text-transform:uppercase;">
+      <button class="auth-btn" onclick="verifyActivation()">ACTIVATE DEVICE</button>
+    </div>
+  </div>
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginView" class="center-screen hidden">
+    <div class="auth-card">
+      <h1 id="loginCourtTitle">PICKEBALL JOY</h1>
+      <p class="sub">Sign in with your Boss or Staff account</p>
+      <div id="loginError" class="err-msg hidden"></div>
+      <span class="field-lbl">USERNAME</span>
+      <input type="text" id="loginUser" class="auth-input" placeholder="Enter username">
+      <span class="field-lbl">PASSWORD</span>
+      <input type="password" id="loginPass" class="auth-input" placeholder="Enter password">
+      <button class="auth-btn" onclick="doLogin()">LOGIN</button>
+    </div>
+  </div>
+
+  <!-- MAIN APP SCREEN -->
+  <div id="appView" class="hidden">
+    <div class="topbar">
+      <div class="brand">
+        <h1 id="headerCourtName">PICKEBALL JOY</h1>
+        <small id="loggedUserInfo">Logged in as: Boss</small>
+      </div>
+      <div class="controls">
+        <input type="date" id="datePicker" onchange="loadSchedule()">
+        <button class="btn btn-today" onclick="setToday()">Today</button>
+        <button class="btn btn-viber" onclick="saveViberImage()">Save Image for Viber</button>
+        <button class="btn btn-report boss-only" onclick="openReportModal()">Monthly Report</button>
+        <button class="btn btn-settings boss-only" onclick="openSettingsModal()">Staff &amp; Settings</button>
+        <button class="btn btn-logout" onclick="doLogout()">Logout</button>
+      </div>
+    </div>
+
+    <div class="summary-grid">
+      <div class="stat-card">
+        <div class="lbl">Booked / Open</div>
+        <div class="val c-green" id="stBooked">0 hrs / 78 open</div>
+      </div>
+      <div class="stat-card">
+        <div class="lbl">Pending / Pay Later</div>
+        <div class="val c-orange" id="stPending">0</div>
+      </div>
+      <div class="stat-card boss-only">
+        <div class="lbl">Daily Cash</div>
+        <div class="val" id="stCash">&#8369;0.00</div>
+      </div>
+      <div class="stat-card boss-only">
+        <div class="lbl">Daily Online</div>
+        <div class="val c-blue" id="stOnline">&#8369;0.00</div>
+      </div>
+      <div class="stat-card boss-only">
+        <div class="lbl">Daily Total Sales</div>
+        <div class="val c-green" id="stDailyTotal">&#8369;0.00</div>
+      </div>
+      <div class="stat-card boss-only">
+        <div class="lbl">Monthly Total Sales</div>
+        <div class="val c-purple" id="stMonthlyTotal">&#8369;0.00</div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><i class="dot" style="background:#16a34a;"></i>AVAIL</span>
+      <span><i class="dot" style="background:#ea580c;"></i>PENDING (Pay Later)</span>
+      <span><i class="dot" style="background:#eab308;"></i>DP</span>
+      <span><i class="dot" style="background:#2563eb;"></i>PAID</span>
+      <span><i class="dot" style="background:#334155;"></i>PASSED</span>
+    </div>
+
+    <div class="court-pills" id="courtPills">
+      <button class="pill active" onclick="filterCourt('ALL', this)">All Courts (1-6)</button>
+      <button class="pill" onclick="filterCourt('Court 1', this)">Court 1</button>
+      <button class="pill" onclick="filterCourt('Court 2', this)">Court 2</button>
+      <button class="pill" onclick="filterCourt('Court 3', this)">Court 3</button>
+      <button class="pill" onclick="filterCourt('Court 4', this)">Court 4</button>
+      <button class="pill" onclick="filterCourt('Court 5', this)">Court 5</button>
+      <button class="pill" onclick="filterCourt('Court 6', this)">Court 6</button>
+    </div>
+
+    <div id="captureArea">
+      <div class="cap-head">
+        <h2 id="capDateTitle">SCHEDULE</h2>
+        <span id="capSummaryText">Booked: 0 hrs</span>
+      </div>
+      <table class="matrix">
+        <thead>
+          <tr>
+            <th>TIME</th>
+            <th data-col="Court 1">Court 1</th>
+            <th data-col="Court 2">Court 2</th>
+            <th data-col="Court 3">Court 3</th>
+            <th data-col="Court 4">Court 4</th>
+            <th data-col="Court 5">Court 5</th>
+            <th data-col="Court 6">Court 6</th>
+          </tr>
+        </thead>
+        <tbody id="matrixBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- BOOKING MODAL -->
+  <div class="backdrop" id="bookModal">
+    <div class="modal">
+      <h3 id="bmCourt">Court 1</h3>
+      <div class="sub" id="bmInfo">Date | Slot</div>
+      <input type="hidden" id="bmSlot">
+      <input type="hidden" id="bmCourtVal">
+
+      <div class="fg">
+        <label>Booking Status</label>
+        <select id="bmStatus" onchange="autoPaymentSelect()">
+          <option value="PENDING">PENDING / RESERVED (Walk-in / Pay Later)</option>
+          <option value="DP">DP (Downpayment)</option>
+          <option value="PAID">PAID (Fully Paid)</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Payment Method</label>
+        <select id="bmMethod">
+          <option value="Unpaid">Unpaid / Pay Later (After Game)</option>
+          <option value="Cash">Cash</option>
+          <option value="GCash / Maya">GCash / Maya</option>
+          <option value="Bank Transfer">Bank Transfer</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Player / Group Name</label>
+        <input type="text" id="bmPlayer" placeholder="e.g. Juan Dela Cruz">
+      </div>
+      <div class="fg">
+        <label>Contact / Viber # (Optional)</label>
+        <input type="text" id="bmContact" placeholder="09XX-XXX-XXXX">
+      </div>
+      <div class="fg">
+        <label>Amount Paid (&#8369;)</label>
+        <input type="number" id="bmAmount" placeholder="0" step="any">
+      </div>
+      <div class="fg">
+        <label>Notes (Optional)</label>
+        <input type="text" id="bmNotes" placeholder="e.g. Balance after game">
+      </div>
+      <div class="m-btns">
+        <button class="b-save" onclick="saveBooking()">Save</button>
+        <button class="b-clear" id="btnClearSlot" onclick="clearBooking()">Set Available</button>
+        <button class="b-close" onclick="closeModal('bookModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MONTHLY REPORT MODAL -->
+  <div class="backdrop" id="reportModal">
+    <div class="modal" style="max-width:520px;">
+      <h3>Monthly Sales Report</h3>
+      <div class="sub">Filter collected sales per month</div>
+      <div class="fg">
+        <label>Select Month</label>
+        <input type="month" id="repMonthPicker" onchange="renderMonthlyReport()">
+      </div>
+      <div id="repTotals" style="font-size:13px;font-weight:700;color:#4ade80;margin-bottom:8px;"></div>
+      <table class="rep-table">
+        <thead>
+          <tr><th>Date</th><th>Cash</th><th>Online</th><th>Total Sales</th></tr>
+        </thead>
+        <tbody id="repBody"></tbody>
+      </table>
+      <div class="m-btns">
+        <button class="b-close" onclick="closeModal('reportModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS & STAFF MODAL -->
+  <div class="backdrop" id="settingsModal">
+    <div class="modal">
+      <h3>Court &amp; Staff Settings</h3>
+      <div class="sub">Manage Court Name, Boss Password &amp; Staff Accounts</div>
+      <div class="fg">
+        <label>Court Name</label>
+        <input type="text" id="setCourtName">
+      </div>
+      <div class="fg">
+        <label>Boss Password</label>
+        <input type="text" id="setBossPass">
+      </div>
+      <button class="auth-btn" style="margin-bottom:16px;padding:9px;" onclick="saveGeneralSettings()">Save Court &amp; Boss Settings</button>
+
+      <hr style="border-color:#334155;margin:12px 0;">
+      <div class="fg">
+        <label>Add New Staff Account</label>
+        <input type="text" id="newStaffUser" placeholder="Staff Username" style="margin-bottom:6px;">
+        <input type="text" id="newStaffPass" placeholder="Staff Password">
+      </div>
+      <button class="auth-btn" style="background:#0284c7;color:#fff;padding:9px;" onclick="addStaffAccount()">+ Add Staff</button>
+      <div id="staffList" style="margin-top:12px;font-size:13px;"></div>
+
+      <div class="m-btns">
+        <button class="b-close" onclick="closeModal('settingsModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const DB_URL = "https://" + "pickeball-joy-default-rtdb.asia-southeast1.firebasedatabase.app";
+  const SECRET_SALT = "PICKLECOURTPRO-CLOUD-2026-DAVON";
+
+  const TIME_SLOTS = [
+    { full: "1:00 PM - 2:00 PM", short: "1-2P", endHour: 14 },
+    { full: "2:00 PM - 3:00 PM", short: "2-3P", endHour: 15 },
+    { full: "3:00 PM - 4:00 PM", short: "3-4P", endHour: 16 },
+    { full: "4:00 PM - 5:00 PM", short: "4-5P", endHour: 17 },
+    { full: "5:00 PM - 6:00 PM", short: "5-6P", endHour: 18 },
+    { full: "6:00 PM - 7:00 PM", short: "6-7P", endHour: 19 },
+    { full: "7:00 PM - 8:00 PM", short: "7-8P", endHour: 20 },
+    { full: "8:00 PM - 9:00 PM", short: "8-9P", endHour: 21 },
+    { full: "9:00 PM - 10:00 PM", short: "9-10P", endHour: 22 },
+    { full: "10:00 PM - 11:00 PM", short: "10-11P", endHour: 23 },
+    { full: "11:00 PM - 12:00 AM", short: "11-12A", endHour: 24 },
+    { full: "12:00 AM - 1:00 AM", short: "12-1A", endHour: 25 },
+    { full: "1:00 AM - 2:00 AM", short: "1-2A", endHour: 26 }
+  ];
+  const COURTS = ["Court 1", "Court 2", "Court 3", "Court 4", "Court 5", "Court 6"];
+
+  let appData = {
+    settings: { courtName: "PICKEBALL JOY" },
+    accounts: [{ username: "boss", password: "1234", role: "boss" }],
+    bookings: {}
+  };
+  let currentUser = null;
+  let activeCourtFilter = "ALL";
+
+  // --- DEVICE ID & ACTIVATION ---
+  function getDeviceId() {
+    let id = localStorage.getItem("pc_cloud_dev_id");
+    if (!id) {
+      id = "PC-" + Math.random().toString(36).substring(2, 10).toUpperCase();
+      localStorage.setItem("pc_cloud_dev_id", id);
+    }
+    return id;
+  }
+
+  async function computeKey(devId) {
+    const msgBuffer = new TextEncoder().encode(devId.trim().toUpperCase() + ":" + SECRET_SALT);
+    const hashBuffer = await crypto.subtle.digest("SHA-256", msgBuffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    const hex = hashArray.map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+    return `${hex.slice(0,4)}-${hex.slice(4,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}`;
+  }
+
+  async function checkBoot() {
+    const devId = getDeviceId();
+    document.getElementById("deviceIdDisplay").innerText = devId;
+    const savedKey = localStorage.getItem("pc_cloud_act_key");
+    const expected = await computeKey(devId);
+
+    if (savedKey !== expected) {
+      document.getElementById("activationView").classList.remove("hidden");
+      return;
+    }
+
+    await fetchCloudData();
+    const savedUser = sessionStorage.getItem("pc_cloud_user");
+    if (savedUser) {
+      currentUser = JSON.parse(savedUser);
+      showMainApp();
+    } else {
+      document.getElementById("loginCourtTitle").innerText = appData.settings.courtName || "PICKEBALL JOY";
+      document.getElementById("loginView").classList.remove("hidden");
+    }
+  }
+
+  async function verifyActivation() {
+    const entered = document.getElementById("actKeyInput").value.trim().toUpperCase();
+    const expected = await computeKey(getDeviceId());
+    if (entered === expected) {
+      localStorage.setItem("pc_cloud_act_key", entered);
+      document.getElementById("activationView").classList.add("hidden");
+      await fetchCloudData();
+      document.getElementById("loginCourtTitle").innerText = appData.settings.courtName || "PICKEBALL JOY";
+      document.getElementById("loginView").classList.remove("hidden");
+    } else {
+      const err = document.getElementById("actError");
+      err.innerText = "Invalid Activation Key. Please check and try again.";
+      err.classList.remove("hidden");
+    }
+  }
+
+  // --- FIREBASE SYNC ---
+  async function fetchCloudData() {
+    try {
+      const res = await fetch(DB_URL + "/courtData.json");
+      const data = await res.json();
+      if (data) {
+        appData.settings = data.settings || { courtName: "PICKEBALL JOY" };
+        appData.accounts = data.accounts || [{ username: "boss", password: "1234", role: "boss" }];
+        appData.bookings = data.bookings || {};
+      } else {
+        await saveCloudData();
+      }
+    } catch (e) {
+      console.error("Sync error:", e);
+    }
+  }
+
+  async function saveCloudData() {
+    await fetch(DB_URL + "/courtData.json", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(appData)
+    });
+  }
+
+  // --- AUTH ---
+  function doLogin() {
+    const u = document.getElementById("loginUser").value.trim().toLowerCase();
+    const p = document.getElementById("loginPass").value.trim();
+    const found = (appData.accounts || []).find(a => a.username.toLowerCase() === u && a.password === p);
+    if (found) {
+      currentUser = found;
+      sessionStorage.setItem("pc_cloud_user", JSON.stringify(found));
+      document.getElementById("loginView").classList.add("hidden");
+      showMainApp();
+    } else {
+      const err = document.getElementById("loginError");
+      err.innerText = "Invalid username or password.";
+      err.classList.remove("hidden");
+    }
+  }
+
+  function doLogout() {
+    sessionStorage.removeItem("pc_cloud_user");
+    location.reload();
+  }
+
+  function getLocalToday() {
+    const now = new Date();
+    const offset = now.getTimezoneOffset() * 60000;
+    return new Date(now - offset).toISOString().slice(0, 10);
+  }
+
+  function showMainApp() {
+    document.getElementById("appView").classList.remove("hidden");
+    document.getElementById("headerCourtName").innerText = appData.settings.courtName || "PICKEBALL JOY";
+    document.getElementById("loggedUserInfo").innerText = `Logged in as: ${currentUser.username.toUpperCase()} (${currentUser.role.toUpperCase()})`;
+
+    const isBoss = currentUser.role === "boss";
+    document.querySelectorAll(".boss-only").forEach(el => {
+      el.classList.toggle("hidden", !isBoss);
+    });
+    document.getElementById("btnClearSlot").classList.toggle("hidden", !isBoss);
+
+    const dp = document.getElementById("datePicker");
+    if (!dp.value) dp.value = getLocalToday();
+    renderSchedule();
+  }
+
+  async function loadSchedule() {
+    await fetchCloudData();
+    renderSchedule();
+  }
+
+  function setToday() {
+    document.getElementById("datePicker").value = getLocalToday();
+    loadSchedule();
+  }
+
+  function filterCourt(court, btn) {
+    activeCourtFilter = court;
+    document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    applyColumnFilter();
+  }
+
+  function applyColumnFilter() {
+    document.querySelectorAll("[data-col]").forEach(el => {
+      const col = el.getAttribute("data-col");
+      el.style.display = (activeCourtFilter === "ALL" || activeCourtFilter === col) ? "" : "none";
+    });
+  }
+
+  function isSlotPassed(selDate, endHour) {
+    const today = getLocalToday();
+    if (selDate < today) return true;
+    if (selDate > today) return false;
+    const now = new Date();
+    let curHour = now.getHours();
+    if (curHour < 6) curHour += 24;
+    return curHour >= endHour;
+  }
+
+  function renderSchedule() {
+    const selDate = document.getElementById("datePicker").value;
+    const dayBookings = (appData.bookings && appData.bookings[selDate]) ? appData.bookings[selDate] : {};
+    const tbody = document.getElementById("matrixBody");
+    tbody.innerHTML = "";
+
+    let bookedCount = 0;
+    let openCount = 0;
+    let pendingCount = 0;
+    let cashTotal = 0;
+    let onlineTotal = 0;
+
+    TIME_SLOTS.forEach((slotObj, sIdx) => {
+      const tr = document.createElement("tr");
+      const tdTime = document.createElement("td");
+      tdTime.innerHTML = `<span class="time-full">${slotObj.full}</span><span class="time-short">${slotObj.short}</span>`;
+      tr.appendChild(tdTime);
+
+      const passed = isSlotPassed(selDate, slotObj.endHour);
+
+      COURTS.forEach((court, cIdx) => {
+        const key = `${sIdx}_${cIdx}`;
+        const rec = dayBookings[key];
+        const td = document.createElement("td");
+        td.setAttribute("data-col", court);
+
+        const div = document.createElement("div");
+        div.className = "slot-cell";
+
+        if (rec && rec.status && rec.status !== "AVAILABLE") {
+          bookedCount++;
+          if (rec.status === "PENDING") pendingCount++;
+          const amt = parseFloat(rec.amount) || 0;
+          if (rec.method === "Cash") cashTotal += amt;
+          else if (rec.method === "GCash / Maya" || rec.method === "Bank Transfer") onlineTotal += amt;
+
+          div.classList.add("st-" + rec.status);
+          div.innerHTML = `<div class="p-name">${rec.player}</div><div class="p-meta">${rec.status}${amt > 0 ? " • ₱" + amt.toLocaleString() : ""}</div>`;
+        } else if (passed) {
+          div.classList.add("st-PASSED");
+          div.innerHTML = `<div class="p-name">PASSED</div>`;
+        } else {
+          openCount++;
+          div.classList.add("st-AVAILABLE");
+          div.innerHTML = `<div class="p-name">AVAIL</div>`;
+        }
+
+        div.onclick = () => openBookingModal(sIdx, cIdx, slotObj.full, court, rec);
+        td.appendChild(div);
+        tr.appendChild(td);
+      });
+
+      tbody.appendChild(tr);
+    });
+
+    // Monthly totals
+    const monthPrefix = selDate.slice(0, 7);
+    let monthlyTotal = 0;
+    Object.keys(appData.bookings || {}).forEach(d => {
+      if (d.startsWith(monthPrefix)) {
+        Object.values(appData.bookings[d] || {}).forEach(b => {
+          if (b && b.method && b.method !== "Unpaid") {
+            monthlyTotal += (parseFloat(b.amount) || 0);
+          }
+        });
+      }
+    });
+
+    const dailyTotal = cashTotal + onlineTotal;
+    document.getElementById("stBooked").innerText = `${bookedCount} hrs / ${openCount} open`;
+    document.getElementById("stPending").innerText = pendingCount;
+    document.getElementById("stCash").innerText = `₱${cashTotal.toLocaleString("en-PH", {minimumFractionDigits:2})}`;
+    document.getElementById("stOnline").innerText = `₱${onlineTotal.toLocaleString("en-PH", {minimumFractionDigits:2})}`;
+    document.getElementById("stDailyTotal").innerText = `₱${dailyTotal.toLocaleString("en-PH", {minimumFractionDigits:2})}`;
+    document.getElementById("stMonthlyTotal").innerText = `₱${monthlyTotal.toLocaleString("en-PH", {minimumFractionDigits:2})}`;
+
+    document.getElementById("capDateTitle").innerText = `${appData.settings.courtName || "PICKEBALL JOY"} — ${selDate}`;
+    document.getElementById("capSummaryText").innerText = `Booked: ${bookedCount} hrs | Open: ${openCount} slots`;
+    applyColumnFilter();
+  }
+
+  // --- BOOKING MODAL ---
+  function openBookingModal(sIdx, cIdx, slotLabel, courtLabel, rec) {
+    const selDate = document.getElementById("datePicker").value;
+    document.getElementById("bmCourt").innerText = courtLabel;
+    document.getElementById("bmInfo").innerText = `${selDate} | ${slotLabel}`;
+    document.getElementById("bmSlot").value = `${sIdx}_${cIdx}`;
+    document.getElementById("bmCourtVal").value = courtLabel;
+
+    document.getElementById("bmStatus").value = rec ? rec.status : "PENDING";
+    document.getElementById("bmMethod").value = rec ? (rec.method || "Unpaid") : "Unpaid";
+    document.getElementById("bmPlayer").value = rec ? (rec.player || "") : "";
+    document.getElementById("bmContact").value = rec ? (rec.contact || "") : "";
+    document.getElementById("bmAmount").value = rec ? (rec.amount || "") : "";
+    document.getElementById("bmNotes").value = rec ? (rec.notes || "") : "";
+
+    document.getElementById("bookModal").classList.add("open");
+  }
+
+  function autoPaymentSelect() {
+    const st = document.getElementById("bmStatus").value;
+    const m = document.getElementById("bmMethod");
+    if ((st === "DP" || st === "PAID") && m.value === "Unpaid") {
+      m.value = "Cash";
+    } else if (st === "PENDING") {
+      m.value = "Unpaid";
+    }
+  }
+
+  async function saveBooking() {
+    const selDate = document.getElementById("datePicker").value;
+    const key = document.getElementById("bmSlot").value;
+    const player = document.getElementById("bmPlayer").value.trim();
+    if (!player) {
+      alert("Please enter the Player or Group Name.");
+      return;
+    }
+    if (!appData.bookings) appData.bookings = {};
+    if (!appData.bookings[selDate]) appData.bookings[selDate] = {};
+
+    appData.bookings[selDate][key] = {
+      status: document.getElementById("bmStatus").value,
+      method: document.getElementById("bmMethod").value,
+      player: player,
+      contact: document.getElementById("bmContact").value.trim(),
+      amount: parseFloat(document.getElementById("bmAmount").value) || 0,
+      notes: document.getElementById("bmNotes").value.trim(),
+      updatedBy: currentUser.username
+    };
+
+    closeModal("bookModal");
+    await saveCloudData();
+    renderSchedule();
+  }
+
+  async function clearBooking() {
+    const selDate = document.getElementById("datePicker").value;
+    const key = document.getElementById("bmSlot").value;
+    if (appData.bookings && appData.bookings[selDate]) {
+      delete appData.bookings[selDate][key];
+    }
+    closeModal("bookModal");
+    await saveCloudData();
+    renderSchedule();
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("open");
+  }
+
+  // --- VIBER IMAGE EXPORT ---
+  function saveViberImage() {
+    const selDate = document.getElementById("datePicker").value;
+    const prevFilter = activeCourtFilter;
+    document.querySelectorAll("[data-col]").forEach(el => el.style.display = "");
+    html2canvas(document.getElementById("captureArea"), { backgroundColor: "#0f172a", scale: 2 }).then(canvas => {
+      const link = document.createElement("a");
+      link.download = `PickleCourt_Schedule_${selDate}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      activeCourtFilter = prevFilter;
+      applyColumnFilter();
+    });
+  }
+
+  // --- MONTHLY REPORT ---
+  function openReportModal() {
+    const selDate = document.getElementById("datePicker").value;
+    document.getElementById("repMonthPicker").value = selDate.slice(0, 7);
+    renderMonthlyReport();
+    document.getElementById("reportModal").classList.add("open");
+  }
+
+  function renderMonthlyReport() {
+    const m = document.getElementById("repMonthPicker").value;
+    const tbody = document.getElementById("repBody");
+    tbody.innerHTML = "";
+    let mCash = 0, mOnline = 0;
+
+    const dates = Object.keys(appData.bookings || {}).filter(d => d.startsWith(m)).sort();
+    dates.forEach(d => {
+      let dCash = 0, dOnline = 0;
+      Object.values(appData.bookings[d] || {}).forEach(b => {
+        const amt = parseFloat(b.amount) || 0;
+        if (b.method === "Cash") dCash += amt;
+        else if (b.method === "GCash / Maya" || b.method === "Bank Transfer") dOnline += amt;
+      });
+      if (dCash + dOnline > 0) {
+        mCash += dCash;
+        mOnline += dOnline;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td><a href="#" style="color:#60a5fa;" onclick="jumpDate('${d}')">${d}</a></td><td>₱${dCash.toLocaleString()}</td><td>₱${dOnline.toLocaleString()}</td><td><strong>₱${(dCash+dOnline).toLocaleString()}</strong></td>`;
+        tbody.appendChild(tr);
+      }
+    });
+    document.getElementById("repTotals").innerText = `Month Total: ₱${(mCash+mOnline).toLocaleString("en-PH", {minimumFractionDigits:2})} (Cash: ₱${mCash.toLocaleString()} | Online: ₱${mOnline.toLocaleString()})`;
+  }
+
+  function jumpDate(d) {
+    closeModal("reportModal");
+    document.getElementById("datePicker").value = d;
+    renderSchedule();
+  }
+
+  // --- SETTINGS & STAFF ---
+  function openSettingsModal() {
+    document.getElementById("setCourtName").value = appData.settings.courtName || "PICKEBALL JOY";
+    const boss = appData.accounts.find(a => a.role === "boss");
+    document.getElementById("setBossPass").value = boss ? boss.password : "1234";
+    renderStaffList();
+    document.getElementById("settingsModal").classList.add("open");
+  }
+
+  async function saveGeneralSettings() {
+    appData.settings.courtName = document.getElementById("setCourtName").value.trim() || "PICKEBALL JOY";
+    const boss = appData.accounts.find(a => a.role === "boss");
+    if (boss) boss.password = document.getElementById("setBossPass").value.trim() || "1234";
+    await saveCloudData();
+    document.getElementById("headerCourtName").innerText = appData.settings.courtName;
+    alert("Settings saved!");
+  }
+
+  function renderStaffList() {
+    const box = document.getElementById("staffList");
+    const staffs = appData.accounts.filter(a => a.role === "staff");
+    if (!staffs.length) {
+      box.innerHTML = "<em style='color:#94a3b8;'>No staff accounts yet.</em>";
+      return;
+    }
+    box.innerHTML = staffs.map((s, idx) => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px;background:#0f172a;border-radius:6px;margin-bottom:4px;">
+        <span><strong>${s.username}</strong> (Pass: ${s.password})</span>
+        <button style="background:#dc2626;color:#fff;border:none;border-radius:4px;padding:4px 8px;cursor:pointer;" onclick="removeStaff('${s.username}')">Remove</button>
+      </div>
+    `).join("");
+  }
+
+  async function addStaffAccount() {
+    const u = document.getElementById("newStaffUser").value.trim();
+    const p = document.getElementById("newStaffPass").value.trim();
+    if (!u || !p) return alert("Enter staff username and password.");
+    if (appData.accounts.some(a => a.username.toLowerCase() === u.toLowerCase())) {
+      return alert("Username already exists.");
+    }
+    appData.accounts.push({ username: u, password: p, role: "staff" });
+    document.getElementById("newStaffUser").value = "";
+    document.getElementById("newStaffPass").value = "";
+    await saveCloudData();
+    renderStaffList();
+  }
+
+  async function removeStaff(uname) {
+    appData.accounts = appData.accounts.filter(a => a.username !== uname);
+    await saveCloudData();
+    renderStaffList();
+  }
+
+  checkBoot();
+</script>
+</body>
+</html>
