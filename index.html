@@ -630,7 +630,7 @@ function doLogout() {
 function enterDashboard() {
   document.getElementById("appView").classList.remove("hidden");
   document.getElementById("userRoleBadge").innerText = `Logged in as: ${currentUser.username.toUpperCase()} (${currentUser.role})`;
-  const isBoss = currentUser.role === "BOSS";
+  const isBoss = (currentUser.role || "").toLowerCase() === "boss" ;
   document.querySelectorAll(".boss-only").forEach(el => {
     if (isBoss) el.classList.remove("hidden");
     else el.classList.add("hidden");
