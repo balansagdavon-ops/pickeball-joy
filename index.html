@@ -257,7 +257,7 @@
       <span><i class="dot" style="background:#ea580c;"></i>PENDING (Pay Later)</span>
       <span><i class="dot" style="background:#eab308;"></i>DP</span>
       <span><i class="dot" style="background:#2563eb;"></i>PAID</span>
-      <span><i class="dot" style="background:#334155;"></i>PASSED</span>
+      <span><i class="dot" style="background:#334155;"></i>NOT AVAILABLE</span>
     </div>
 
     <div class="court-pills" id="courtPills">
@@ -621,7 +621,7 @@
           div.innerHTML = `<div class="p-name">${rec.player}</div><div class="p-meta">${rec.status}${amt > 0 ? " • ₱" + amt.toLocaleString() : ""}</div>`;
         } else if (passed) {
           div.classList.add("st-PASSED");
-          div.innerHTML = `<div class="p-name">PASSED</div>`;
+          div.innerHTML = `<div class="p-name">NOT AVAILABLE</div>;
         } else {
           openCount++;
           div.classList.add("st-AVAILABLE");
